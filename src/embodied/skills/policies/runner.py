@@ -25,7 +25,7 @@ from embodied.cognition.world_state import (
     WorldSnapshot,
     gripper_holding,
     held_object,
-    object_in_region,
+    released_in_region,
 )
 from embodied.contracts.object_state import object_available
 from embodied.control.actions import write_action
@@ -135,14 +135,23 @@ def _place_policy_sync(emb: Any, provider: BasePolicyProvider, region: str) -> S
     if held is None:
         return SkillResult(ok=False, detail="nothing grasped")
     runner = PolicyRunner(emb, provider)
-    ok, reason = runner.run_sync(
-        done=lambda: object_in_region(_snap(emb), held, region, margin=PLACE_MARGIN_M),
-        max_seconds=MAX_PLACE_SECONDS,
-    )
+    released_at = None
+
+    def released() -> bool:
+        nonlocal released_at
+        snap = _snap(emb)
+        if released_in_region(snap, held, region, margin=PLACE_MARGIN_M):
+            released_at = snap.t
+            return True
+        return False
+
+    ok, reason = runner.run_sync(done=released, max_seconds=MAX_PLACE_SECONDS)
     emb.step(SETTLE_STEPS)
     after = _snap(emb)
-    if not object_in_region(after, held, region, margin=PLACE_MARGIN_M):
+    if not ok or released_at is None:
         return SkillResult(ok=False, detail=f"policy place failed ({reason})", data={"object": held})
+    if not released_in_region(after, held, region, margin=PLACE_MARGIN_M, observed_after=released_at):
+        return SkillResult(ok=False, detail="policy release not observed after settling", data={"object": held})
     return SkillResult(ok=True, detail=f"{held} placed in {region} by policy", data={"object": held, "region": region})
 
 

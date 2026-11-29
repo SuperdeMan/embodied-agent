@@ -21,3 +21,11 @@ message ComputeArray {
   // Omission means raw bytes; zlib denotes one bounded lossless stream.
   string encoding = 4;
 }
+
+// 初始化的可选 warmup 字段及 prepare 调用的参数。prepare 只准备一个格式，不提供采集数据。
+// Optional init warmup and prepare call arguments. A prepare call readies one format and returns no observation.
+message RenderWarmup {
+  uint32 width = 1;
+  uint32 height = 2;
+  bool depth = 3;
+}

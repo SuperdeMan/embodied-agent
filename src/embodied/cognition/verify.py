@@ -112,6 +112,20 @@ def _pred_object_in_region(snap: Any, args: dict) -> str:
     return SAT if snap.regions[region].contains(snap.objects[obj].pos, margin=margin) else UNSAT
 
 
+def _pred_released_in_region(snap: Any, args: dict) -> str:
+    from embodied.cognition.world_state import released_in_region
+
+    position = _pred_object_in_region(snap, args)
+    obj, region = str(args.get("object", "")), str(args.get("region", ""))
+    evidence = (snap.object_evidence or {}).get(obj)
+    if evidence is not None and evidence.source != "vision":
+        return UNKNOWN
+    if position != SAT:
+        return position
+    # 缺少松爪证据不能授权再次执行。 / Missing release evidence cannot authorize repeating an action.
+    return SAT if released_in_region(snap, obj, region, margin=float(args.get("margin", 0.005))) else UNKNOWN
+
+
 def _pred_object_near(snap: Any, args: dict) -> str:
     obj = str(args.get("object", ""))
     if not object_available(snap, obj):
@@ -139,6 +153,7 @@ def _pred_gripper_holding(snap: Any, args: dict) -> str:
 
 PREDICATES: dict[str, Callable[[Any, dict], str]] = {
     "object_in_region": _pred_object_in_region,
+    "released_in_region": _pred_released_in_region,
     "object_near": _pred_object_near,
     "gripper_holding": _pred_gripper_holding,
 }

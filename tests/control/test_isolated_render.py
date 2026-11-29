@@ -29,6 +29,8 @@ a=TabletopSim(seed=42); b=TabletopSim(seed=42,isolated_render=False)
 before=(a.data.qpos.copy(),a.data.qvel.copy(),a.data.ctrl.copy(),a.data.time)
 try:
     rgb,depth=a.render_rgbd(width=320,height=240)
+    assert a._render_process.metadata["formats"] == [
+        {"width":320,"height":240,"depth":False}, {"width":320,"height":240,"depth":True}]
     ref,ref_depth=b.render_rgbd(width=320,height=240)
     np.testing.assert_array_equal(rgb,ref)
     np.testing.assert_array_equal(depth,ref_depth)

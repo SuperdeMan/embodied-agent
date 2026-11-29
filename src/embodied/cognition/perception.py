@@ -26,7 +26,7 @@ from uuid import uuid4
 
 import numpy as np
 
-from embodied.cognition.world_state import GRASP_HOLD_RADIUS
+from embodied.cognition.world_state import DETACH_ABOVE_OPENING, GRASP_HOLD_RADIUS
 from embodied.contracts.object_state import ObjectContext, ObjectEvidence, object_available
 from embodied.contracts.observation import ObjectPose
 from embodied.control.camera import CameraModel
@@ -42,7 +42,6 @@ _IDENTITY_QUAT = (1.0, 0.0, 0.0, 0.0)  # v1: single view -> no orientation estim
 # Scripted skills close to 0.0 for a grasp and open to 0.8 to release; the bands sit
 # safely inside those envelopes (approach opening is 0.6 — never mistaken for a hold).
 ATTACH_BELOW_OPENING = 0.45
-DETACH_ABOVE_OPENING = 0.7
 
 # 按预期单面像素面积过滤遮挡和误检：过小月牙会偏移质心，过大区域可能是误标的其他结构；拒绝后尝试下一相机或保留最后可信位姿。
 # Quality gates against the object's expected pixel area (one face at the measured
@@ -232,20 +231,13 @@ class PerceivedSim:
         # from whatever thread happens to call read() returns stale/garbage frames
         # (observed: WGL "failed to make context current", camera/image mismatch).
         self._render_thread: ThreadPoolExecutor | None = None
-        if self._cameras and callable(getattr(sim, "prepare_renderer", None)) and callable(getattr(sim, "render", None)):
-            self._render_thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="perception-render")
+        prepare = getattr(sim, "prepare_sensor_view", None)
+        if self._cameras and callable(prepare):
             try:
-                self._render_thread.submit(self._prepare_camera).result()
+                prepare(self._cameras[0], *self._size)
             except BaseException:
                 self.close()
                 raise
-
-    def _prepare_camera(self) -> None:
-        """Prepare both native contexts before sampling. 在采样前分别准备彩色与深度上下文。"""
-        self._sim.prepare_renderer()
-        camera = self._cameras[0]
-        self._sim.render(camera, *self._size)
-        self._sim.render_rgbd(camera, *self._size)
 
     # 感知替换边界。
     # -- the perception seam ------------------------------------------------------

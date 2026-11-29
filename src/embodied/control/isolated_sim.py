@@ -607,13 +607,14 @@ class IsolatedTabletopSim:
     # 独立离屏渲染子进程（复用 D026 RenderBackend，与物理控制进程完全隔离）。
     # -- isolated rendering (reuses D026 RenderBackend, separate from physics worker) --
 
-    def prepare_renderer(self) -> None:
+    def prepare_renderer(self, width: int = 640, height: int = 480, depth: bool = False) -> None:
         with self._render_process_lock:
             if self._render_process is None:
                 self._render_process = ComputeProcess({
                     "backend": "render",
                     "scene": str(self._scene_path),
                     "asset_digest": self._asset_digest,
+                    "warmup": {"width": width, "height": height, "depth": depth},
                 })
             worker = self._render_process
         metadata = worker.start()
@@ -621,17 +622,25 @@ class IsolatedTabletopSim:
             worker.close()
             raise ComputeUnavailable("render_model_mismatch")
 
-    def _render_copy(self, camera: str, width: int, height: int, depth: bool, *, jpeg: bool = False):
-        if type(width) is not int or type(height) is not int or not 0 < width <= 1024 or not 0 < height <= 1024:
-            raise ValueError("invalid render dimensions")
-        self.prepare_renderer()
+    def prepare_sensor_view(self, camera: str, width: int, height: int) -> None:
+        self.render_rgbd(camera, width, height)
+
+    def _copy_render_state(self, camera: str):
         with self._state_lock:
             snap = self._control_process.call("render_snapshot", {"camera": str(camera)})
             if snap.get("status") == "rejected":
                 raise ValueError(str(snap.get("reason", "unknown camera")))
             epoch = str(snap["epoch"])
             self.state_epoch = epoch
-            state = snap["state"]
+            return epoch, snap["state"]
+
+    def _render_copy(self, camera: str, width: int, height: int, depth: bool, *, jpeg: bool = False):
+        from embodied.control.render_worker import ensure_render_format
+
+        if type(width) is not int or type(height) is not int or not 0 < width <= 1024 or not 0 < height <= 1024:
+            raise ValueError("invalid render dimensions")
+        self.prepare_renderer(width, height, depth)
+        epoch, state = self._copy_render_state(camera)
 
         def validate(reply):
             expected = (
@@ -658,6 +667,7 @@ class IsolatedTabletopSim:
             return rgb, distance
 
         assert self._render_process is not None
+        ensure_render_format(self._render_process, width, height, depth)
         result = self._render_process.call(
             "jpeg" if jpeg else "render",
             {"state": state, "camera": camera, "width": width, "height": height, "depth": depth, "epoch": epoch},

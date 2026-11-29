@@ -34,7 +34,7 @@ def build_json(script: str, *args: str) -> dict:
 
 def evaluate(directory: Path, perception: str, *policies: str) -> dict:
     directory.mkdir()
-    args = [sys.executable, "-m", "embodied.cli", "sim", "--task", TASK.as_posix(),
+    args = [sys.executable, "-m", "embodied.cli", "sim", "--check-release", "--task", TASK.as_posix(),
             "--perception", perception, *policies]
     with (directory / "console.log").open("wb") as output:
         proc = subprocess.run(args, cwd=ROOT, env={**os.environ, "EVAL_OUT_DIR": str(directory.resolve())},
@@ -46,15 +46,20 @@ def evaluate(directory: Path, perception: str, *policies: str) -> dict:
     return {"report": files[0].relative_to(ROOT).as_posix(), "report_sha256": digest(files[0]),
             "commit": raw["commit"], "task": raw["task"]["id"], "schema": raw["schema"],
             "complete": raw["complete"], "planned_total": raw["planned_total"], "total": raw["total"],
-            "wins": raw["wins"], "exit_code": proc.returncode}
+            "wins": raw["wins"], "release_check": raw.get("release_check"), "exit_code": proc.returncode}
 
 
 def matched_reference(task: EvalTask, scripted: dict, learned: dict) -> bool:
     """Both runs must finish every reference case. 两组都必须完成全部原版局次。"""
     total = len(task.seeds) * task.per_seed
-    return (all(run["schema"] == "eval.result/v1" and run["complete"] and run["exit_code"] == 0
-                and run["task"] == task.task_id and run["total"] == run["planned_total"] == total
-                for run in (scripted, learned))
+
+    def complete(run):
+        release = run.get("release_check") or {}
+        return (run["schema"] == "eval.result/v1" and run["complete"] and run["exit_code"] == 0
+                and release.get("passed") is True and release.get("released") == release.get("planned_total") == total
+                and run["task"] == task.task_id and run["total"] == run["planned_total"] == total)
+
+    return (complete(scripted) and complete(learned)
             and re.fullmatch(r"[0-9a-f]{7,40}", scripted["commit"]) is not None
             and scripted["commit"] == learned["commit"]
             and scripted["wins"] == learned["wins"] == total)

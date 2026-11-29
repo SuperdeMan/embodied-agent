@@ -74,6 +74,8 @@ def object_near(snap: WorldSnapshot, obj: str, pos: Vec3, radius: float) -> bool
 # (cognition/verify.py) — one judge, however the motion was produced.
 GRASP_MIN_Z = 0.055
 GRASP_HOLD_RADIUS = 0.06
+# 已标定的开爪释放带，开度为归一化反馈。 / Calibrated release band in normalized gripper feedback.
+DETACH_ABOVE_OPENING = 0.7
 
 
 def held_object(
@@ -96,3 +98,16 @@ def gripper_holding(
         return False
     p = snap.objects[obj].pos
     return p[2] > min_z and math.dist(p, snap.ee_pos) < radius
+
+
+def released_in_region(snap: WorldSnapshot, obj: str, region: str, *, margin: float,
+                       observed_after: float | None = None) -> bool:
+    """Confirm an open hand and an independently located object. 核对实际开爪和独立观测到的物体位置。"""
+    if not (snap.gripper_opening > DETACH_ABOVE_OPENING and object_in_region(snap, obj, region, margin)):
+        return False
+    if gripper_holding(snap, obj):
+        return False
+    if snap.object_evidence is None:
+        return observed_after is None or snap.t > observed_after
+    evidence = snap.object_evidence[obj]
+    return evidence.source == "vision" and (observed_after is None or evidence.captured_sim_t > observed_after)

@@ -79,6 +79,19 @@ class FakeEngine:
         return T()
 
 
+async def test_position_wins_are_preserved_when_only_some_cubes_were_released(task, tmp_path):
+    def make_sim(seed):
+        sim = FakeSim(seed, [True, True])
+        sim._eval_release_contacts = lambda state: {"released": sim.n == 1}
+        return sim
+
+    report = await run_task(task, make_sim=make_sim, make_engine=lambda sim: FakeEngine(),
+                            check_release=True, out_dir=tmp_path)
+    archived = json.loads(report.out_path.read_bytes())
+    assert report.wins == 4 and archived["passed"]
+    assert report.release_check == archived["release_check"] == {"released": 2, "planned_total": 4, "passed": False}
+
+
 def test_task_load_and_ids(task):
     assert task.task_id == "fake_task@v9"
     assert task.seeds == [7, 8] and task.per_seed == 2

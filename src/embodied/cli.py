@@ -36,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     _add_common(sim)
     sim.add_argument("--eval", type=int, default=0, metavar="N", help="quick eval: N episodes on --seed (ad-hoc, not versioned)")
     sim.add_argument("--task", default="", metavar="YAML", help="versioned eval task file (eval/tasks/*.yaml); overrides --eval")
+    sim.add_argument("--check-release", action="store_true", help="also require open jaws and independent bin-floor contact")
     sim.add_argument("--seed", type=int, default=0)
     sim.add_argument("--ledger", default="outputs/runtime/operations.sqlite3", help="durable ledger for interactive mode")
     sim.add_argument("--record", action="store_true", help="record episodes to outputs/episodes (EPISODES_DIR)")
@@ -654,6 +655,8 @@ async def _sim(args: argparse.Namespace) -> int:
     from embodied.runtime.operations import OperationLedger
     from embodied.skills.registry import SkillRegistry
 
+    if getattr(args, "check_release", False) and (not args.task or args.remote):
+        raise SystemExit("--check-release requires a local tabletop --task")
     if args.remote:
         if args.record:
             raise SystemExit("--record requires a local sim with driver feedback")
@@ -897,22 +900,35 @@ async def _sim_eval_task(args: argparse.Namespace) -> int:
     from embodied.skills.registry import SkillRegistry
 
     task = EvalTask.load(str(args.task))
+    check_release = getattr(args, "check_release", False)
+    if check_release and (task.embodiment != "sim.mujoco.so_arm100" or task.judge.get("object") != "obj_cube"
+                          or task.judge.get("region") != "bin_region"):
+        raise ValueError("--check-release requires the reference cube and bin on the tabletop simulator")
 
     def make_sim(seed: int):
-        sim = _wrap_perception(_build_sim(seed, in_process=bool(args.in_process_sim)), str(args.perception))
+        body = _build_sim(seed, in_process=bool(args.in_process_sim))
+        sim = _wrap_perception(body, str(args.perception))
         registry = SkillRegistry()
         _register_skills(registry, sim, pick_policy=str(args.pick_policy), place_policy=str(args.place_policy))
         # 创建时配对保存，供引擎工厂取回。
         sim._eval_registry = registry  # paired at creation; engine factory reads it back
+        if check_release:
+            from embodied.data_engine.release_check import TabletopReleaseCheck
+            sim._eval_release_contacts = TabletopReleaseCheck(body).sample
         return sim
 
     def make_engine(sim):
         return _make_sim_engine(sim, sim._eval_registry, ScriptedPlanProvider(SIM_PLAN_RULES), confirm=None)
 
-    report = await run_task(task, make_sim=make_sim, make_engine=make_engine, record=bool(args.record))
+    report = await run_task(task, make_sim=make_sim, make_engine=make_engine, record=bool(args.record),
+                            check_release=check_release)
     print(f"\n[{report.task_id}] result: {report.wins}/{len(report.episodes)} "
           f"({report.rate:.0%}) -> {'PASS' if report.passed else 'FAIL'}")
     print(f"result file: {report.out_path}")
+    if report.release_check is not None:
+        check = report.release_check
+        print(f"released on bin floor: {check['released']}/{check['planned_total']}")
+        return 0 if check["passed"] else 1
     return 0 if report.passed else 1
 
 

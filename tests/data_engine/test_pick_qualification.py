@@ -17,10 +17,14 @@ recipe = runpy.run_path(str(ROOT / "scripts/qualify_pick.py"))
     {"wins": 29},
     {"exit_code": 1},
     {"commit": "another"},
+    {"release_check": {"passed": False}},
+    {"release_check": {"passed": True, "released": 0, "planned_total": 30}},
+    {"release_check": None},
 ])
 def test_incomplete_or_mismatched_run_cannot_qualify(change):
     task = EvalTask.load(ROOT / "eval/tasks/tabletop_pick_place_v1.yaml")
     ok = dict(schema="eval.result/v1", complete=True, total=30, planned_total=30, wins=30,
+              release_check={"passed": True, "released": 30, "planned_total": 30},
               task=task.task_id, exit_code=0, commit="b44f00d")
     assert recipe["matched_reference"](task, ok, ok)
     assert not recipe["matched_reference"](task, ok, ok | change)

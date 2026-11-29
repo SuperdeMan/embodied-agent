@@ -13,14 +13,38 @@ POSE_FIELDS = ("xpos", "xquat", "xmat", "geom_xpos", "geom_xmat", "site_xpos", "
                "cam_xpos", "cam_xmat", "light_xpos", "light_xdir")
 
 
+def ensure_render_format(worker, width: int, height: int, depth: bool) -> None:
+    """Prepare missing native formats within the current worker generation. 在当前子进程代次准备缺少的原生格式。"""
+    formats = worker.metadata["formats"]
+    for mode in ((False, True) if depth else (False,)):
+        fmt = {"width": width, "height": height, "depth": mode}
+        if fmt not in formats:
+            def validate(reply, expected=(width, height, mode)):
+                if set(reply) != {"prepared"} or _format(reply["prepared"]) != expected:
+                    raise ValueError("render format response mismatch")
+
+            worker.call("prepare", fmt, validate=validate)
+            formats.append(fmt)
+
+
+def _format(args):
+    if not isinstance(args, dict) or set(args) != {"width", "height", "depth"}:
+        raise ValueError("invalid render format")
+    w, h, depth = args["width"], args["height"], args["depth"]
+    if type(w) is not int or type(h) is not int or not 0 < w <= 1024 or not 0 < h <= 1024 or type(depth) is not bool:
+        raise ValueError("invalid render dimensions")
+    return w, h, depth
+
+
 class RenderBackend:
     def __init__(self, config):
         import mujoco
 
         from embodied.control.stopping import _asset_digest
 
-        if set(config) != {"backend", "scene", "asset_digest"}:
+        if config.keys() - {"warmup"} != {"backend", "scene", "asset_digest"}:
             raise ValueError("invalid render configuration")
+        width, height, depth = _format(config.get("warmup", {"width": 640, "height": 480, "depth": False}))
         scene = str(Path(config["scene"]).resolve())
         if not scene.isascii() or _asset_digest(scene) != config["asset_digest"]:
             raise ValueError("render asset identity mismatch")
@@ -28,12 +52,18 @@ class RenderBackend:
         self.data = mujoco.MjData(self.model)
         self.renderers = {}
         mujoco.mj_forward(self.model, self.data)
-        renderer = self._renderer(640, 480, False)
-        renderer.update_scene(self.data, camera="side")
-        renderer.render()
+        color = self._renderer(width, height, False)
+        if depth:
+            self._renderer(width, height, True)
+        elif (width, height) == (640, 480):
+            # 默认预览沿用启动绘制。RGB-D 使用独立上下文，在真实状态副本上首次绘制。
+            # Prime the default preview as before. Each RGB-D context first draws the actual state copy.
+            color.update_scene(self.data, camera="side")
+            color.render()
 
     def metadata(self):
-        return {"nq": self.model.nq, "nv": self.model.nv}
+        return {"nq": self.model.nq, "nv": self.model.nv,
+                "formats": [{"width": w, "height": h, "depth": d} for w, h, d in self.renderers]}
 
     def _renderer(self, width, height, depth):
         import mujoco
@@ -51,6 +81,9 @@ class RenderBackend:
     def execute(self, operation, arguments):
         import mujoco
 
+        if operation == "prepare":
+            self._renderer(*_format(arguments))
+            return {"prepared": arguments}
         if operation not in {"render", "jpeg"} or set(arguments) != {"state", "camera", "width", "height", "depth", "epoch"}:
             raise ValueError("invalid render request")
         width, height, depth = arguments["width"], arguments["height"], arguments["depth"]

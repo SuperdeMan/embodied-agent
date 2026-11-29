@@ -419,7 +419,7 @@ class TabletopSim:
         Image.fromarray(self.render(camera, width, height)).save(buffer, format="JPEG", quality=80)
         return buffer.getvalue()
 
-    def prepare_renderer(self):
+    def prepare_renderer(self, width: int = 640, height: int = 480, depth: bool = False):
         if not self._isolated_render:
             return
         from embodied.runtime.compute import ComputeProcess, ComputeUnavailable
@@ -427,23 +427,24 @@ class TabletopSim:
         with self._render_process_lock:
             if self._render_process is None:
                 self._render_process = ComputeProcess({"backend": "render", "scene": str(self._scene_path),
-                                                       "asset_digest": self.stop_controller.profile.asset_digest})
+                                                       "asset_digest": self.stop_controller.profile.asset_digest,
+                                                       "warmup": {"width": width, "height": height, "depth": depth}})
             worker = self._render_process
         metadata = worker.start()
         if metadata.get("nq") != self.model.nq or metadata.get("nv") != self.model.nv:
             worker.close()
             raise ComputeUnavailable("render_model_mismatch")
 
-    def _render_copy(self, camera, width, height, depth, *, jpeg=False):
-        import base64
+    def prepare_sensor_view(self, camera: str, width: int, height: int) -> None:
+        # 进程内的 GL 上下文仍由首次采样的渲染线程创建与销毁。
+        # In-process GL contexts remain owned by the thread that takes the first sample.
+        if self._isolated_render:
+            self.render_rgbd(camera, width, height)
 
-        from embodied.contracts.compute import decode_array, encode_array
+    def _copy_render_state(self, camera: str):
+        from embodied.contracts.compute import encode_array
         from embodied.control.render_worker import CAMERA_FIELDS, DATA_FIELDS, POSE_FIELDS
-        from embodied.runtime.compute import ComputeUnavailable
 
-        if type(width) is not int or type(height) is not int or not 0 < width <= 1024 or not 0 < height <= 1024:
-            raise ValueError("invalid render dimensions")
-        self.prepare_renderer()
         with self._state_lock:
             if mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_CAMERA, camera) < 0:
                 raise ValueError("unknown camera")
@@ -452,6 +453,19 @@ class TabletopSim:
             state.update({name: encode_array(getattr(self.data, name).copy()) for name in POSE_FIELDS})
             state.update({name: encode_array(getattr(self.model, name).copy()) for name in CAMERA_FIELDS})
             state["time"] = float(self.data.time)
+            return epoch, state
+
+    def _render_copy(self, camera, width, height, depth, *, jpeg=False):
+        import base64
+
+        from embodied.contracts.compute import decode_array
+        from embodied.control.render_worker import ensure_render_format
+        from embodied.runtime.compute import ComputeUnavailable
+
+        if type(width) is not int or type(height) is not int or not 0 < width <= 1024 or not 0 < height <= 1024:
+            raise ValueError("invalid render dimensions")
+        self.prepare_renderer(width, height, depth)
+        epoch, state = self._copy_render_state(camera)
 
         def validate(reply):
             expected = ({"epoch", "time", "jpeg"} if jpeg else
@@ -468,6 +482,7 @@ class TabletopSim:
             distance = decode_array(reply["depth"], dtype="float32", shape=(height, width)) if depth else None
             return rgb, distance
 
+        ensure_render_format(self._render_process, width, height, depth)
         result = self._render_process.call("jpeg" if jpeg else "render", {
             "state": state, "camera": camera, "width": width, "height": height, "depth": depth, "epoch": epoch,
         }, validate=validate)

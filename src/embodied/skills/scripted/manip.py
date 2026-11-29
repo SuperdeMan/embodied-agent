@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from embodied.cognition.world_state import WorldSnapshot, held_object, object_in_region
+from embodied.cognition.world_state import WorldSnapshot, held_object, released_in_region
 from embodied.runtime.invocation import run_blocking
 from embodied.skills.manifest import ParamSpec, SkillManifest, TerminationSpec
 from embodied.skills.registry import SkillRegistry, SkillResult
@@ -70,12 +70,12 @@ PLACE = SkillManifest(
     description="Place the currently held object into a named region (e.g. the bin).",
     params={"region": ParamSpec(type="string", description="target region id", required=False, default="bin_region")},
     preconditions=["an object is grasped"],
-    effects=["object inside target region"],
+    effects=["object released inside target region"],
     scopes=["arm.move", "gripper.open"],
-    termination=TerminationSpec(timeout_s=60.0, success="object center inside region box"),
+    termination=TerminationSpec(timeout_s=60.0, success="gripper open and object released inside region"),
     # 准入时绑定实际持有对象，不接受 handler 自报对象作为效果目标。
     # Bind the held object at admission; do not trust a handler-reported effect target.
-    verification={"mode": "state_predicate", "expect": {"predicate": "object_in_region", "args": {
+    verification={"mode": "state_predicate", "expect": {"predicate": "released_in_region", "args": {
         "object": "$input:held_object", "region": "$param:region", "margin": 0.005,
     }}, "on_fail": "report"},
 )
@@ -172,8 +172,8 @@ def _place_sync(emb: Any, region: str) -> SkillResult:
     # 等待物体稳定。
     emb.step(150)  # let the object come to rest
     after = _snap(emb)
-    if not object_in_region(after, held, region, margin=0.005):
-        return SkillResult(ok=False, detail=f"{held} not in {region} after release", data={"object": held})
+    if not released_in_region(after, held, region, margin=0.005):
+        return SkillResult(ok=False, detail=f"{held} not observed released in {region}", data={"object": held})
     return SkillResult(ok=True, detail=f"{held} placed in {region}", data={"object": held, "region": region})
 
 

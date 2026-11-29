@@ -136,6 +136,7 @@ class EvalReport:
     episodes: list[dict[str, Any]]
     passed: bool
     out_path: Path | None
+    release_check: dict | None = None
 
     @property
     def wins(self) -> int:
@@ -152,6 +153,7 @@ async def run_task(
     make_sim,
     make_engine,
     record: bool = False,
+    check_release: bool = False,
     out_dir: Path | str | None = None,
     progress=print,
 ) -> EvalReport:
@@ -172,7 +174,7 @@ async def run_task(
     episodes: list[dict[str, Any]] = []
     current: dict[str, Any] = {}
     try:
-        await _run_seed_groups(task, make_sim, make_engine, recorder, episodes, current, progress)
+        await _run_seed_groups(task, make_sim, make_engine, recorder, episodes, current, progress, check_release)
     except (Exception, asyncio.CancelledError) as exc:
         report = EvalReport(task_id=task.task_id, episodes=episodes, passed=False, out_path=None)
         interruption = {**current, "error_type": type(exc).__name__, "detail": gate_content(str(exc), 300)}
@@ -180,7 +182,7 @@ async def run_task(
             interruption["prior_error"] = {"error_type": type(exc.__context__).__name__,
                                            "detail": gate_content(str(exc.__context__), 300)}
         try:
-            path = _persist(task, report, out_dir, interruption=interruption)
+            path = _persist(task, report, out_dir, interruption=interruption, check_release=check_release)
             logger.warning("incomplete evaluation saved: %s", path)
         except Exception as storage_error:
             exc.add_note(f"interrupted evaluation could not be saved: {type(storage_error).__name__}")
@@ -188,7 +190,7 @@ async def run_task(
 
     report = EvalReport(task_id=task.task_id, episodes=episodes, passed=False, out_path=None)
     report.passed = report.rate >= task.pass_threshold
-    report.out_path = _persist(task, report, out_dir)
+    report.out_path = _persist(task, report, out_dir, check_release=check_release)
     return report
 
 
@@ -205,7 +207,7 @@ async def _wait_for_previous_observation(sim):
         await asyncio.sleep(min(0.005, remaining))
 
 
-async def _run_seed_groups(task, make_sim, make_engine, recorder, episodes, current, progress):
+async def _run_seed_groups(task, make_sim, make_engine, recorder, episodes, current, progress, check_release):
     idx = 0
     for seed in task.seeds:
         current.clear()
@@ -238,8 +240,12 @@ async def _run_seed_groups(task, make_sim, make_engine, recorder, episodes, curr
                     current["stage"] = "turn"
                     turn = await engine.turn(task.command)
                     current["stage"] = "judge"
-                    snap = WorldSnapshot.from_observation(_truth_obs(sim))
+                    end_state = _truth_obs(sim)
+                    snap = WorldSnapshot.from_observation(end_state)
                     success = task.judge_success(snap)
+                    if check_release:
+                        current["stage"] = "release_check"
+                        contact = sim._eval_release_contacts(end_state)
                     if writer:
                         for r in turn.results:
                             writer.on_event("skill_end", {"step": r.step_id, "status": r.status.value,
@@ -260,6 +266,8 @@ async def _run_seed_groups(task, make_sim, make_engine, recorder, episodes, curr
                     "index": idx, "seed": seed, "start_pos": start_pos, "success": bool(success),
                     "steps": steps, "report": turn.text[:300], "episode_dir": episode_dir,
                 }
+                if check_release:
+                    episode["release_contacts"] = contact
                 if not success:
                     episode["failure_category"] = eval_failure_category(episode)
                 episodes.append(episode)
@@ -275,7 +283,8 @@ async def _run_seed_groups(task, make_sim, make_engine, recorder, episodes, curr
                 raise
 
 
-def _persist(task: EvalTask, report: EvalReport, out_dir: Path | str | None, *, interruption: dict | None = None) -> Path:
+def _persist(task: EvalTask, report: EvalReport, out_dir: Path | str | None, *, interruption: dict | None = None,
+             check_release: bool = False) -> Path:
     root = Path(out_dir or os.getenv("EVAL_OUT_DIR", "outputs/eval"))
     root.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
@@ -304,6 +313,14 @@ def _persist(task: EvalTask, report: EvalReport, out_dir: Path | str | None, *, 
         "failures": [e for e in report.episodes if not e["success"]],
         "episodes": report.episodes,
     }
+    if check_release:
+        released = sum(e["release_contacts"]["released"] for e in report.episodes)
+        steps_ok = all(e["steps"] and all(s["status"] == "ok" for s in e["steps"]) for e in report.episodes)
+        total = payload["planned_total"]
+        report.release_check = {"released": released, "planned_total": total,
+                                "passed": (interruption is None and total > 0 and steps_ok
+                                           and len(report.episodes) == report.wins == released == total)}
+        payload["release_check"] = report.release_check
     if interruption is not None:
         payload["interruption"] = interruption
     partial = out.with_suffix(".partial")

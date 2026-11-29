@@ -6,8 +6,11 @@ are load-bearing safety semantics — fix code, not tests.
 
 from __future__ import annotations
 
+import time
+
 from embodied.cognition import verify
-from embodied.cognition.world_state import Region, WorldSnapshot
+from embodied.cognition.world_state import Region, WorldSnapshot, released_in_region
+from embodied.contracts.object_state import ObjectContext, ObjectEvidence
 from embodied.control.hal import Pose
 
 
@@ -24,6 +27,38 @@ def test_resolve_args_param_refs():
     assert args == {"object": "obj_cube", "margin": 0.01}
     unresolved = verify.resolve_args({"object": "$param:missing"}, {})
     assert unresolved["object"] is verify.UNRESOLVED
+
+
+def test_a_cube_in_the_bin_volume_does_not_prove_release():
+    args = {"object": "obj_cube", "region": "bin_region"}
+    expect = {"predicate": "released_in_region", "args": args}
+    carried = snap(cube=(0.16, -0.18, 0.075), ee=(0.16, -0.18, 0.085))
+    carried.gripper_opening = 0.18
+    assert verify.eval_state_predicate({"predicate": "object_in_region", "args": args}, carried) == verify.SAT
+    assert verify.eval_state_predicate(expect, carried) == verify.UNKNOWN
+    outside = snap(cube=(0.4, 0.4, 0.02))
+    assert verify.eval_state_predicate(expect, outside) == verify.UNSAT
+    floor = snap()
+    floor.gripper_opening = 0.8
+    assert verify.eval_state_predicate(expect, floor) == verify.SAT
+
+
+def test_release_after_settling_requires_a_new_visual_sample():
+    floor = snap()
+    floor.gripper_opening = 0.8
+    floor.t = 1.3
+    ctx = ObjectContext(clock_id="clock", scene_epoch="scene", calibration_id="calibration")
+    floor.object_context = ctx
+    evidence = ObjectEvidence(**ctx.model_dump(), sensor_id="side", sequence=1, captured_sim_t=1.0,
+                              captured_monotonic=time.monotonic(), ttl_sim_s=2.0, ttl_wall_s=2.0)
+    floor.object_evidence = {"obj_cube": evidence}
+    args = {"obj": "obj_cube", "region": "bin_region", "margin": 0.005, "observed_after": 1.0}
+    assert not released_in_region(floor, **args)
+    fresh = evidence.model_copy(update={"captured_sim_t": 1.3, "sequence": 2})
+    floor.object_evidence["obj_cube"] = fresh.model_copy(update={"source": "kinematic"})
+    assert not released_in_region(floor, **args)
+    floor.object_evidence["obj_cube"] = fresh
+    assert released_in_region(floor, **args)
 
 
 def test_object_in_region_three_states():
