@@ -98,14 +98,12 @@ class PerceptionPipeline:
     ) -> dict[str, Pose]:
         """Detect every configured object and lift it to a world-frame Pose.
 
-        Position = centroid of the per-pixel back-projected VISIBLE SURFACE (depth
-        inliers around the median — arm pixels bleeding into a color mask sit at a
-        different depth and are dropped), pushed ``push_frac * size`` along the view
-        ray toward the object interior. Undetected objects are simply absent —
-        downstream already treats objects as a sparse dict.
+        Depth inliers give a surface centroid corrected along the viewing ray.
+        Known masked cubes additionally fit their visible faces, using the centroid
+        estimate as a consistency bound. Objects without sufficient evidence are omitted.
 
-
-        将检测转换为世界位姿；对深度中位数附近内点逐像素反投影求可见表面质心，再沿视线向内部补偿。未检测物体保持缺席，沿用稀疏字典语义。
+        将深度内点反投影为表面质心并沿视线补偿。带掩码的已知立方体再拟合可见面，
+        用质心估计做一致性检查。证据不足的目标保持缺席。
         """
         prompts = [spec.prompt for spec in self.objects.values()]
         detections = {d.label: d for d in self.provider.detect(np.asarray(rgb), prompts)}

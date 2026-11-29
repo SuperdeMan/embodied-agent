@@ -1,6 +1,6 @@
 # ACT 学习抓放验收
 
-**2026-11-29 更新。** `3ae4c8c` 的 Linux 单核与 Windows 原版相机任务已完成实际松爪落盒。本文保留 `8618b8a` 及 `a8eee34` 的模型构建与历史位置分。[当前相机、接触与失败局证据](linux-camera-release.md)。
+**2026-11-29 更新。** `9f4ca0f` 在单核 Linux 和 Windows 上使用 RGB-D 方块位姿，双学习三组各 30/30 实际松爪落盒。[当前模型与验收命令](grasp-transfer.md)。下文保存 D044–D048 模型训练与历史位置分。
 
 ## 历史位置评分（8618b8a）
 
@@ -20,11 +20,11 @@ Linux 使用同一镜像、ONNX Runtime CPU、OSMesa、1536 MiB、128 PID。单�
 
 ## 从示教数据一条命令完成仿真验收
 
-以下入口从本地 LeRobot 抓取数据重新拟合、导出权重，并在隔离仿真中分别部署脚本和学习抓放。仓库根目录运行，基础权重放在 `outputs/policies/`。每个命令取一种观察配置。
+以下入口从本地 LeRobot 抓取数据重新拟合、导出权重，并在隔离仿真中分别部署脚本和学习抓放。仓库根目录运行，基础权重放在 `outputs/policies/`。下方命令分别重建历史真值与质心标定模型；当前方块几何配置见[三组回归](grasp-transfer.md)。
 
 ```sh
 uv run --group sim --group learn --group policy python scripts/qualify_pick.py --dataset outputs/act-study-20261128/learn-uniform-pick-n200 --perception truth
-uv run --group sim --group learn --group policy python scripts/qualify_pick.py --dataset outputs/act-study-20261128/learn-uniform-pick-n200 --perception color
+uv run --group sim --group learn --group policy python scripts/qualify_pick.py --dataset outputs/act-study-20261128/learn-uniform-pick-n200 --perception color-position
 ```
 
 `a8eee34` 的两个命令均重建了下表的原权重摘要。每次各自运行脚本 30 局和学习抓放 30 局，四组都为 30/30。`outputs/pick-qualification/<运行 ID>/qualification.json` 保存产物、任务、观察配置、得分和原始报告摘要。这次历史验收按位置计分。当前单命令还要求全部局次通过独立终态接触检查。[单命令验收回执](../eval/learned-pick-recipe-20261129.json)。
@@ -35,8 +35,8 @@ uv run --group sim --group learn --group policy python scripts/qualify_pick.py -
 
 | 用途 | 文件名或 SHA-256 |
 |---|---|
-| 真值抓取 | `pick-act-residual-0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51.onnx` |
-| ColorBlob 抓取 | `pick-act-residual-4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c.onnx` |
+| 真值示教拟合抓取，现配对 RGB-D 方块位姿 | `pick-act-residual-0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51.onnx` |
+| 旧位置标定抓取，配对 `color-position` | `pick-act-residual-4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c.onnx` |
 | 配对放置 | `place-v1.onnx`，`1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d` |
 
 以下命令在仓库根目录运行。基础模型放在 `outputs/policies/`。转换目标须是新目录。校准和拟合命令会打印完整产物路径及 SHA-256。
@@ -47,7 +47,7 @@ uv run --group learn embodied convert --root outputs/collect/reference-pick-200 
 uv run --group sim python scripts/calibrate_pick_observation.py --seed 81471 --scenes 64
 uv run --group learn --group policy python scripts/fit_pick_residual.py --dataset outputs/lerobot/reference-pick-200
 uv run --group learn --group policy python scripts/fit_pick_residual.py --dataset outputs/lerobot/reference-pick-200 --color-calibration outputs/calibration/pick-color-e6e00768df2999dbfe01b718084b47e02bc746ee3140778058340e7a9fa65a0b.json
-uv run --group sim --group policy embodied sim --task eval/tasks/tabletop_pick_place_v1.yaml --perception color --pick-policy outputs/policies/pick-act-residual-4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c.onnx --place-policy outputs/policies/place-v1.onnx
+uv run --group sim --group policy embodied sim --task eval/tasks/tabletop_pick_place_v1.yaml --perception color-position --pick-policy outputs/policies/pick-act-residual-4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c.onnx --place-policy outputs/policies/place-v1.onnx
 ```
 
 模型只有当前关节与物体位姿两个输入，输出 50 步绝对关节目标。关节顺序为 `Rotation, Pitch, Elbow, Wrist_Pitch, Wrist_Roll, Jaw`。维护态发行 CLI 已对两套真实权重校验文件摘要、ONNX 元数据、仿真停止配置与 v3 账本。私网控制台继续运行脚本配置。

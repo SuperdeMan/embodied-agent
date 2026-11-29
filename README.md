@@ -95,7 +95,7 @@ uv run --group sim embodied sim --task eval/tasks/tabletop_pick_place_v1.yaml \
 
 部署侧只需 onnxruntime（零 torch）；训练侧依赖隔离在 `learn` 组（lerobot/torch），CI 不受影响。设计与格式契约见 [decisions.md](docs/decisions.md) D014。
 
-2026-11-29，`3ae4c8c` 在 Linux 单核和 Windows 的原版 ColorBlob 任务上，脚本与双学习均为 30/30。每局另行确认方块脱离两侧夹爪并接触盒底。Linux 两个额外种子集的双学习实际落盒为 29/30 和 30/30。[相机与松爪验收](docs/linux-camera-release.md)。
+2026-11-29，`9f4ca0f` 在 Windows 和单核 Linux 上分别完成原版、比较集与保留集，双学习 ColorBlob 三组各 30/30 实际落盒。`--check-release` 逐局核对盒底和夹爪接触。[模型、失败位置与复现](docs/grasp-transfer.md)。
 
 ## 快速开始
 
@@ -152,7 +152,7 @@ flowchart TB
 |---|---|---|---|
 | M0 | 规范与骨架 | ✅ 2026-08-04 | 文档规范齐备，car-agent 复用移植完成，CI 绿 |
 | M1 | 仿真闭环 | ✅ 2026-08-05 | 语音指令完成 pick&place 全链路，运行即产数据；版本化评测基线 30/30；三进程拆分 + 活性链（kill 任一上游进程即闩锁停机） |
-| M2 | 学习闭环 | 原任务实际落盒达标 | Linux 单核和 Windows 的脚本/双学习均通过相机原 30 局及独立终态接触检查。额外种子与真机分开验收 |
+| M2 | 学习闭环 | 两端三组实际落盒达标 | Windows 和 Linux 双学习共 180/180，使用同一对权重。现场真机另行验收 |
 | M3 | 真机落地 | ⏳ | SO-101 真机复现仿真闭环，安全防线全部生效 |
 | M4 | VLA 与泛化 | ⏳ | 微调 VLA 接管 ≥2 个技能，未见任务组合可测泛化 |
 | M5 | 数据飞轮 | ⏳ | 周级「数据→训练→评测→部署」自动循环，第二本体接入 ≤2 周 |

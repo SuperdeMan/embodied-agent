@@ -9,3 +9,5 @@
 自建 MJCF 场景放 `sim/`（进 git，见 `docs/architecture.md` §10）；本目录只放外部模型资产与来源指针。
 
 ACT 参考权重放在 `outputs/policies/`。原始抓取与放置权重摘要见[原资产记录](../eval/upgrade-20261030.json)。按观察来源选择的两个新抓取模型、200 条示教与标定的重建命令见[模型卡](../docs/learned-pick-residual.md)。
+
+D052 的 `color` 使用可见面位姿与抓取权重 `0b75781ed866…`，`color-position` 提供旧位置模式。[完整摘要与复现](../docs/grasp-transfer.md)。

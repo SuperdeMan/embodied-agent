@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**当前进度（2026-11-29）**。P1 仿真与跨主机单步恢复已验收。`3ae4c8c` 在 Linux 单核及 Windows 的原版 ColorBlob 任务上，脚本和双学习均实现 30/30 松爪落盒。参考检查仍有七项现场门禁。相机、额外种子与终态接触证据见 `docs/linux-camera-release.md`，优先级见 `docs/roadmap.md`。
+**当前进度（2026-11-29）**。P1 仿真与跨主机单步恢复已验收。`9f4ca0f` 在 Windows 和单核 Linux 上使用同一对学习权重，ColorBlob 原版、比较集与保留集各 30/30 实际松爪落盒。几何估计、权重和逐局接触见 `docs/grasp-transfer.md`。现场设备门禁与下一步见 `docs/roadmap.md`。
 
 本地开发组：`uv sync --group sim --group rpc --group learn --group policy --group perceive`。抓取/策略与动作写路径变更须复测原任务；权重、数据和录制不进 Git。D018、D027 和 D041 的账本变更及常驻迁移已有各批次授权和回执。后续敏感改动按当前范围确认。
 

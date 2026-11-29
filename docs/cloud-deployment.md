@@ -1,5 +1,8 @@
 # 云端仿真控制台
 
+2026-11-29，私网隔离镜像 `embodied-grasp-eval:9f4ca0fd83e5` 在 1 CPU、1536 MiB 配额下完成三组双学习 90/90 实际落盒。[D052 镜像与回执](grasp-transfer.md)。
+
+
 2026-11-29，`embodied-camera-eval:3ae4c8c24a11` 在私网以单核隔离部署验收，脚本与双学习各 30/30 实际落盒。常驻控制台的激活记录见下文。[镜像及接触验证](linux-camera-release.md)。
 
 

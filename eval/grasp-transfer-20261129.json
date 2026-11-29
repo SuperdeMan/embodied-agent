@@ -1,0 +1,3918 @@
+{
+  "schema": "embodied.grasp-transfer-qualification/v1",
+  "date": "2026-11-29",
+  "runtime_commit": "9f4ca0fd83e53a2e884bc152d7dd410d09d9ad24",
+  "previous_main": "c322d650fe36d6ff55b1dcb4893e0f3be1e176e7",
+  "previous_runtime": "3ae4c8c24a1144245db695c4f866912611dcd854",
+  "fixed_inputs": {
+    "task_sets": {
+      "reference": {
+        "path": "eval/tasks/tabletop_pick_place_v1.yaml",
+        "sha256": "813efb6591c051a7eebe9bf92d4140d4c06aaf1b20d2a59284da77e7279e16b0",
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "per_seed": 10,
+        "lf_sha256": "813efb6591c051a7eebe9bf92d4140d4c06aaf1b20d2a59284da77e7279e16b0",
+        "git_blob": "ee7ccd61190f2fb2f7756657c3b7f4fe83ec37bc",
+        "linux_archive_sha256": "1f5c2117e47e6f639e990f1367fc1f292918fa1e19b12fb0612432e03bb12c4e",
+        "linux_archive_lf_sha256": "813efb6591c051a7eebe9bf92d4140d4c06aaf1b20d2a59284da77e7279e16b0"
+      },
+      "selection": {
+        "path": "eval/tasks/tabletop_pick_place_validation_v1.yaml",
+        "sha256": "b13192b90739515169002443b5c2df839dff2428b6e27f7329a8d78c90de1160",
+        "seeds": [
+          13,
+          17,
+          23
+        ],
+        "per_seed": 10,
+        "lf_sha256": "b13192b90739515169002443b5c2df839dff2428b6e27f7329a8d78c90de1160",
+        "git_blob": "c366535e54075efbaf134fb4234d2b87d8525037",
+        "linux_archive_sha256": "3be4fa3bc98288aa3851391ab86a5dce3992f451c24fc7b7edc130ba6b9f3304",
+        "linux_archive_lf_sha256": "b13192b90739515169002443b5c2df839dff2428b6e27f7329a8d78c90de1160"
+      },
+      "additional_holdout": {
+        "path": "eval/tasks/tabletop_pick_place_holdout_v1.yaml",
+        "sha256": "876867ddacb77d9bb97ff490772bcc037d74cfb2f7f0d0e9ab00fd51d09b4950",
+        "seeds": [
+          31,
+          37,
+          41
+        ],
+        "per_seed": 10,
+        "lf_sha256": "876867ddacb77d9bb97ff490772bcc037d74cfb2f7f0d0e9ab00fd51d09b4950",
+        "git_blob": "ae346aa399b36c566d904b91d93bda69e1082919",
+        "linux_archive_sha256": "215065d15128f114e174897d3d21c2292af11c5a8b1bdebff1796badeb7edd98",
+        "linux_archive_lf_sha256": "876867ddacb77d9bb97ff490772bcc037d74cfb2f7f0d0e9ab00fd51d09b4950"
+      }
+    },
+    "models": {
+      "learned_pick": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+      "learned_place": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+      "prior_color_pick": "4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c"
+    },
+    "inputs_at_runtime": "ColorBlob mask, metric depth, camera intrinsics/extrinsics and known cube side length for visual pose; actual proprioception plus observed object pose for CPU ONNX. No truth or evaluation index used by the actor.",
+    "orientation_convention": "closest-to-identity proper cube symmetry when at least two faces measured, identity placeholder for an unobservable single-face rotation",
+    "budgets": {
+      "observation_s": 1,
+      "compute_call_s": 2,
+      "compute_startup_s": 30,
+      "object_ttl_sim_s": 2,
+      "object_ttl_wall_s": 2,
+      "pick_horizon_sim_s": 12,
+      "place_horizon_sim_s": 10,
+      "settle_physics_steps": 150,
+      "minimum_opening_exclusive": 0.7
+    },
+    "camera_source_order": "Windows native top with side fallback; Linux OSMesa last actual detecting camera first with fallback, as in D050."
+  },
+  "qa": {
+    "ruff": "passed",
+    "full": {
+      "tests": 988,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "39d70ad31b6c4c0a4c385651f3e9c6893bc89fa5459dce41f1af15b412965c28"
+    },
+    "rpc": {
+      "tests": 50,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "7fd664f7da627d7f1e87717d4194b34bf1cea7c43cf1ad8ce058bac0cae9fe34"
+    },
+    "reference_fault_matrix": {
+      "groups": 16,
+      "passed": 321,
+      "skipped": 0,
+      "open_gates": 7,
+      "p1_complete": false,
+      "raw_sha256": "b3bf6afbc635389e4676b3b1fb6b2a2eab9a0350f6d36efbd67fbe1c17c4192a"
+    },
+    "clean_start_and_finish": true
+  },
+  "linux_stack": {
+    "source_archive_sha256": "5f965e39e450a75afa4a85a7c0870c5b0993493724139735f24c8ad06409e938",
+    "manifest_files_verified": 359,
+    "image_id": "sha256:15f2df26169c5ec0dfacf08c6345d5abb02050fcfa3fc2934054d2765cc0354e",
+    "dependency_image": {
+      "base_commit": "723cc800910338b0b35d1a168ef2c6d9dd1dfb7a",
+      "tag": "embodied-policy-eval:abccd2e17679-723cc80",
+      "image_id": "sha256:e5314df9df0dfa70d3c199b398e41071f49176e83fc5628449723686fd0b1622",
+      "onnxruntime": "1.28.0",
+      "lock_sha256": "abccd2e176793fe9b6d72c699824dd075bbdf77675f90a08a6ee05ef5158530b"
+    },
+    "limits": {
+      "cpu": 1,
+      "memory_mib": 1536,
+      "pid_limit": 128,
+      "network": "none",
+      "read_only_root": true
+    },
+    "linux_tests": {
+      "source_commit": "9f4ca0fd83e53a2e884bc152d7dd410d09d9ad24",
+      "image_id": "sha256:a78f522bbedab2f5b9fa8a9970eb193cf1c27d5d3c77bf10e6cf2537bc33695f",
+      "dependency_image_id": "sha256:8b6f22f1d3ca20b255e6a5a449b02c144bfc9befde70efd0279a018e8fbe1bf9",
+      "returncode": 0,
+      "files": [
+        "tests/runtime/test_compute_contract.py",
+        "tests/cognition/test_object_freshness.py",
+        "tests/control/test_isolated_render.py",
+        "tests/rpc/test_cross_host_vision_rpc.py",
+        "tests/providers/test_isolated_perception.py",
+        "tests/cognition/test_cube_pose.py",
+        "tests/cognition/test_perception.py",
+        "tests/cognition/test_verify.py",
+        "tests/data_engine/test_evaluation.py",
+        "tests/data_engine/test_pick_qualification.py"
+      ],
+      "suite": {
+        "tests": 106,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit_sha256": "663644dd57ce77118df9f8727ad398adef1f6c6a022be27ed2dbf0cd494853ed",
+      "bad_cases": []
+    }
+  },
+  "github_ci": {
+    "id": 46259740891,
+    "name": "ci",
+    "head_sha": "9f4ca0fd83e53a2e884bc152d7dd410d09d9ad24",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/SuperdeMan/embodied-agent/actions/runs/46259740891"
+  },
+  "qualification_runs": {
+    "windows": {
+      "scripted_truth": {
+        "task_id": "tabletop_pick_place@v1",
+        "position_wins": 30,
+        "planned_total": 30,
+        "actual_release": {
+          "released": 30,
+          "planned_total": 30,
+          "passed": true
+        },
+        "completed_steps": 60,
+        "floor_contacts": 30,
+        "any_jaw_contacts": 0,
+        "seeds_in_order": [
+          0,
+          1,
+          2
+        ],
+        "cube_center_z_m_by_episode": [
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999
+        ],
+        "jaw_opening_by_episode": [
+          0.798417,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798417,
+          0.798417,
+          0.798418,
+          0.798418,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798418,
+          0.798417,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798417
+        ],
+        "raw_report": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/scripted_truth/tabletop_pick_place@v1-20261129-114327-408467cb25b84db9acea30e6dcebae99.json",
+          "sha256": "5cd50a92dcf15bad76ea8dfe331d27e7b7972bad3df303e1cccb66b3659b8684"
+        },
+        "returncode": 0,
+        "duration_s": 26.68,
+        "task_sha256": "813efb6591c051a7eebe9bf92d4140d4c06aaf1b20d2a59284da77e7279e16b0",
+        "pick_sha256": null,
+        "place_sha256": null,
+        "perception": "off"
+      },
+      "scripted_color": {
+        "task_id": "tabletop_pick_place@v1",
+        "position_wins": 30,
+        "planned_total": 30,
+        "actual_release": {
+          "released": 30,
+          "planned_total": 30,
+          "passed": true
+        },
+        "completed_steps": 60,
+        "floor_contacts": 30,
+        "any_jaw_contacts": 0,
+        "seeds_in_order": [
+          0,
+          1,
+          2
+        ],
+        "cube_center_z_m_by_episode": [
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209953,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999
+        ],
+        "jaw_opening_by_episode": [
+          0.798417,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798417,
+          0.798417,
+          0.798418,
+          0.798418,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798418,
+          0.798417,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798417
+        ],
+        "raw_report": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/scripted_color/tabletop_pick_place@v1-20261129-114432-1a7934f7846f4e16bf29e5b39871636d.json",
+          "sha256": "5324e7addcc7e3596b99e8c560446b5cbd20a72cc3d416f7c60ca092083e6996"
+        },
+        "returncode": 0,
+        "duration_s": 65.46,
+        "task_sha256": "813efb6591c051a7eebe9bf92d4140d4c06aaf1b20d2a59284da77e7279e16b0",
+        "pick_sha256": null,
+        "place_sha256": null,
+        "perception": "color"
+      },
+      "learned_reference": {
+        "task_id": "tabletop_pick_place@v1",
+        "position_wins": 30,
+        "planned_total": 30,
+        "actual_release": {
+          "released": 30,
+          "planned_total": 30,
+          "passed": true
+        },
+        "completed_steps": 60,
+        "floor_contacts": 30,
+        "any_jaw_contacts": 0,
+        "seeds_in_order": [
+          0,
+          1,
+          2
+        ],
+        "cube_center_z_m_by_episode": [
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999
+        ],
+        "jaw_opening_by_episode": [
+          0.794126,
+          0.801468,
+          0.800436,
+          0.798838,
+          0.797287,
+          0.80012,
+          0.79362,
+          0.801334,
+          0.797097,
+          0.793041,
+          0.793652,
+          0.794849,
+          0.802231,
+          0.794791,
+          0.796824,
+          0.794939,
+          0.793415,
+          0.794392,
+          0.799203,
+          0.794282,
+          0.794236,
+          0.795874,
+          0.803949,
+          0.79728,
+          0.798698,
+          0.796579,
+          0.796878,
+          0.796992,
+          0.796637,
+          0.794225
+        ],
+        "raw_report": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/learned_reference/tabletop_pick_place@v1-20261129-114626-1ba6ae15fb6e4d979f0440d03c4f0c11.json",
+          "sha256": "7ee32492c9ec0fbefcd2070c976f5fe67707812672ad1b0225b4e9a6009789e2"
+        },
+        "returncode": 0,
+        "duration_s": 113.5,
+        "task_sha256": "813efb6591c051a7eebe9bf92d4140d4c06aaf1b20d2a59284da77e7279e16b0",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "perception": "color"
+      },
+      "learned_selection": {
+        "task_id": "tabletop_pick_place_validation_13_17_23@v1",
+        "position_wins": 30,
+        "planned_total": 30,
+        "actual_release": {
+          "released": 30,
+          "planned_total": 30,
+          "passed": true
+        },
+        "completed_steps": 60,
+        "floor_contacts": 30,
+        "any_jaw_contacts": 0,
+        "seeds_in_order": [
+          13,
+          17,
+          23
+        ],
+        "cube_center_z_m_by_episode": [
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209953,
+          0.0209999,
+          0.0209982,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209907,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999
+        ],
+        "jaw_opening_by_episode": [
+          0.795142,
+          0.803141,
+          0.795531,
+          0.795056,
+          0.799627,
+          0.796563,
+          0.793907,
+          0.795593,
+          0.796923,
+          0.799431,
+          0.798164,
+          0.793428,
+          0.794677,
+          0.79516,
+          0.800906,
+          0.796424,
+          0.797186,
+          0.799108,
+          0.799905,
+          0.795118,
+          0.797051,
+          0.802938,
+          0.796474,
+          0.800546,
+          0.793273,
+          0.795607,
+          0.793087,
+          0.796319,
+          0.795619,
+          0.798187
+        ],
+        "raw_report": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/learned_selection/tabletop_pick_place_validation_13_17_23@v1-20261129-114818-f51e43d841a5498c87e82c6e67b9d273.json",
+          "sha256": "7ce6236297fe7159c6aafaaf33b74d82bafb6d70f533a4c44fa39d8229717811"
+        },
+        "returncode": 0,
+        "duration_s": 112.16,
+        "task_sha256": "b13192b90739515169002443b5c2df839dff2428b6e27f7329a8d78c90de1160",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "perception": "color"
+      },
+      "learned_holdout": {
+        "task_id": "tabletop_pick_place_reserve_31_37_41@v1",
+        "position_wins": 30,
+        "planned_total": 30,
+        "actual_release": {
+          "released": 30,
+          "planned_total": 30,
+          "passed": true
+        },
+        "completed_steps": 60,
+        "floor_contacts": 30,
+        "any_jaw_contacts": 0,
+        "seeds_in_order": [
+          31,
+          37,
+          41
+        ],
+        "cube_center_z_m_by_episode": [
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.020998,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209997,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999
+        ],
+        "jaw_opening_by_episode": [
+          0.795763,
+          0.793635,
+          0.800451,
+          0.800405,
+          0.794452,
+          0.795609,
+          0.80137,
+          0.794306,
+          0.793645,
+          0.795721,
+          0.797564,
+          0.798601,
+          0.801695,
+          0.798482,
+          0.801725,
+          0.797456,
+          0.801723,
+          0.797328,
+          0.800306,
+          0.794513,
+          0.793901,
+          0.795089,
+          0.800469,
+          0.797739,
+          0.798577,
+          0.79922,
+          0.794148,
+          0.79885,
+          0.793651,
+          0.801263
+        ],
+        "raw_report": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/learned_holdout/tabletop_pick_place_reserve_31_37_41@v1-20261129-115011-ea3fd5674d8f4589b49dbcb88d04884a.json",
+          "sha256": "5ab154f90db028a9235ab7537880868884d462e823024ef2abc359e736917664"
+        },
+        "returncode": 0,
+        "duration_s": 113.6,
+        "task_sha256": "876867ddacb77d9bb97ff490772bcc037d74cfb2f7f0d0e9ab00fd51d09b4950",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "perception": "color"
+      }
+    },
+    "linux": {
+      "scripted": {
+        "task_id": "tabletop_pick_place@v1",
+        "position_wins": 30,
+        "planned_total": 30,
+        "actual_release": {
+          "released": 30,
+          "planned_total": 30,
+          "passed": true
+        },
+        "completed_steps": 60,
+        "floor_contacts": 30,
+        "any_jaw_contacts": 0,
+        "seeds_in_order": [
+          0,
+          1,
+          2
+        ],
+        "cube_center_z_m_by_episode": [
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999
+        ],
+        "jaw_opening_by_episode": [
+          0.798417,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798417,
+          0.798417,
+          0.798418,
+          0.798418,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798417,
+          0.798418,
+          0.798417,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798418,
+          0.798417
+        ],
+        "raw_report": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/scripted-raw.json",
+          "sha256": "264066c9a4a356c313c8f48b2f409d10add44f274303c0b66ec4078111dc54a6"
+        },
+        "returncode": 0,
+        "wall_seconds": 155.18,
+        "task_lf_sha256": "813efb6591c051a7eebe9bf92d4140d4c06aaf1b20d2a59284da77e7279e16b0",
+        "task_archive_sha256": "1f5c2117e47e6f639e990f1367fc1f292918fa1e19b12fb0612432e03bb12c4e",
+        "pick_sha256": null,
+        "place_sha256": null,
+        "perception": "color"
+      },
+      "learned": {
+        "task_id": "tabletop_pick_place@v1",
+        "position_wins": 30,
+        "planned_total": 30,
+        "actual_release": {
+          "released": 30,
+          "planned_total": 30,
+          "passed": true
+        },
+        "completed_steps": 60,
+        "floor_contacts": 30,
+        "any_jaw_contacts": 0,
+        "seeds_in_order": [
+          0,
+          1,
+          2
+        ],
+        "cube_center_z_m_by_episode": [
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209995,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209997
+        ],
+        "jaw_opening_by_episode": [
+          0.794126,
+          0.801484,
+          0.800539,
+          0.796459,
+          0.797286,
+          0.795522,
+          0.79362,
+          0.801333,
+          0.797097,
+          0.793043,
+          0.793652,
+          0.794862,
+          0.802231,
+          0.798809,
+          0.795188,
+          0.79486,
+          0.79342,
+          0.794392,
+          0.80162,
+          0.794286,
+          0.794275,
+          0.795874,
+          0.803741,
+          0.79659,
+          0.79874,
+          0.79659,
+          0.796878,
+          0.796992,
+          0.796637,
+          0.79464
+        ],
+        "raw_report": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/learned-raw.json",
+          "sha256": "4dda658946405592dcbc475a0eae63a8d6bd665c7c51196c6216981fdd1cb19a"
+        },
+        "returncode": 0,
+        "wall_seconds": 261.5,
+        "task_lf_sha256": "813efb6591c051a7eebe9bf92d4140d4c06aaf1b20d2a59284da77e7279e16b0",
+        "task_archive_sha256": "1f5c2117e47e6f639e990f1367fc1f292918fa1e19b12fb0612432e03bb12c4e",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "perception": "color"
+      },
+      "validation": {
+        "task_id": "tabletop_pick_place_validation_13_17_23@v1",
+        "position_wins": 30,
+        "planned_total": 30,
+        "actual_release": {
+          "released": 30,
+          "planned_total": 30,
+          "passed": true
+        },
+        "completed_steps": 60,
+        "floor_contacts": 30,
+        "any_jaw_contacts": 0,
+        "seeds_in_order": [
+          13,
+          17,
+          23
+        ],
+        "cube_center_z_m_by_episode": [
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209968,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999
+        ],
+        "jaw_opening_by_episode": [
+          0.795142,
+          0.803166,
+          0.79597,
+          0.795055,
+          0.80005,
+          0.800245,
+          0.793903,
+          0.795559,
+          0.796922,
+          0.799918,
+          0.798149,
+          0.793285,
+          0.794677,
+          0.795163,
+          0.800906,
+          0.796474,
+          0.797187,
+          0.800671,
+          0.799915,
+          0.795119,
+          0.796537,
+          0.802912,
+          0.796445,
+          0.800988,
+          0.793273,
+          0.795529,
+          0.793086,
+          0.796319,
+          0.795617,
+          0.798187
+        ],
+        "raw_report": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/validation-raw.json",
+          "sha256": "13e8cbe73db53418691e04322e6ebbaf0368e7e692a0e7cc6885436fc5a9ea4b"
+        },
+        "returncode": 0,
+        "wall_seconds": 259.76,
+        "task_lf_sha256": "b13192b90739515169002443b5c2df839dff2428b6e27f7329a8d78c90de1160",
+        "task_archive_sha256": "3be4fa3bc98288aa3851391ab86a5dce3992f451c24fc7b7edc130ba6b9f3304",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "perception": "color"
+      },
+      "holdout": {
+        "task_id": "tabletop_pick_place_reserve_31_37_41@v1",
+        "position_wins": 30,
+        "planned_total": 30,
+        "actual_release": {
+          "released": 30,
+          "planned_total": 30,
+          "passed": true
+        },
+        "completed_steps": 60,
+        "floor_contacts": 30,
+        "any_jaw_contacts": 0,
+        "seeds_in_order": [
+          31,
+          37,
+          41
+        ],
+        "cube_center_z_m_by_episode": [
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999,
+          0.0209999
+        ],
+        "jaw_opening_by_episode": [
+          0.795763,
+          0.793634,
+          0.80017,
+          0.800452,
+          0.794466,
+          0.795608,
+          0.801371,
+          0.794276,
+          0.793609,
+          0.799957,
+          0.797565,
+          0.798601,
+          0.795304,
+          0.798482,
+          0.801726,
+          0.797539,
+          0.80118,
+          0.797328,
+          0.800306,
+          0.794513,
+          0.793901,
+          0.795083,
+          0.800465,
+          0.797743,
+          0.798577,
+          0.79922,
+          0.794156,
+          0.798852,
+          0.793643,
+          0.801375
+        ],
+        "raw_report": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/holdout-raw.json",
+          "sha256": "98541213e86e5945fa441ee4b2ddbf659284f120d8d0ae61b82cf3e88e77b036"
+        },
+        "returncode": 0,
+        "wall_seconds": 259.22,
+        "task_lf_sha256": "876867ddacb77d9bb97ff490772bcc037d74cfb2f7f0d0e9ab00fd51d09b4950",
+        "task_archive_sha256": "215065d15128f114e174897d3d21c2292af11c5a8b1bdebff1796badeb7edd98",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "perception": "color"
+      }
+    }
+  },
+  "before_targeted": {
+    "windows": {
+      "seed13": {
+        "task": "tabletop_pick_place_validation_13_17_23@v1",
+        "index": 1,
+        "seed": 13,
+        "seed_episode": 1,
+        "start_pos": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "end_pos": [
+          -0.072922,
+          -0.2484893,
+          0.0149999
+        ],
+        "sensor": "fixed",
+        "pick": "pick-act-residual-4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c.onnx",
+        "place": "place-v1.onnx",
+        "success": false,
+        "steps": [
+          {
+            "id": "s1",
+            "status": "failed",
+            "detail": "policy pick failed (horizon reached)"
+          },
+          {
+            "id": "s2",
+            "status": "skipped",
+            "detail": "dependency s1 failed"
+          }
+        ],
+        "release_contacts": {
+          "sample_sim_t": 12.200000000000744,
+          "cube_z_m": 0.01499994753282892,
+          "gripper_opening": 0.0031192747874374755,
+          "bin_floor_contact": false,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": false
+        },
+        "statistics": {
+          "skill.manip.pick": {
+            "samples": 600,
+            "held_samples": 0,
+            "peak_cube_z_m": 0.017371,
+            "lowest_ee_z_m": 0.0266561,
+            "min_lateral_gap_during_close_mm": 8.803,
+            "closest_to_bin_xy_mm": 242.753,
+            "inside_region_samples": 0,
+            "end_cube": [
+              -0.072922,
+              -0.2484893,
+              0.0149999
+            ],
+            "held_at_end": false,
+            "opening_transitions": [
+              {
+                "t": 0.44,
+                "cube": [
+                  -0.082718,
+                  -0.2390873,
+                  0.0149999
+                ],
+                "ee": [
+                  0.0002715,
+                  -0.2371368,
+                  0.0936317
+                ]
+              },
+              {
+                "t": 7.64,
+                "cube": [
+                  -0.08089,
+                  -0.240541,
+                  0.0149999
+                ],
+                "ee": [
+                  -0.0506686,
+                  -0.2212049,
+                  0.0933811
+                ]
+              }
+            ]
+          }
+        },
+        "vision_error_median_mm": 2.2205,
+        "vision_error_max_mm": 10.7672,
+        "first_place_sample": null,
+        "first_loss_of_geometric_hold": null,
+        "distance_to_bin_center_at_end_mm": 242.783,
+        "early_observations": [
+          {
+            "t": 0.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 2.5367,
+            "grip": 0.0,
+            "observed": [
+              -0.0849565,
+              -0.2382516,
+              0.0158517
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149998
+            ]
+          },
+          {
+            "t": 1.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 10.7672,
+            "grip": 0.59573,
+            "observed": [
+              -0.0926906,
+              -0.2354308,
+              0.0167634
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 2.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.704,
+            "grip": 0.5992,
+            "observed": [
+              -0.0820152,
+              -0.239101,
+              0.0149601
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 3.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 2.425,
+            "grip": 0.5996,
+            "observed": [
+              -0.0809627,
+              -0.2404039,
+              0.0139278
+            ],
+            "truth": [
+              -0.0827096,
+              -0.2392439,
+              0.0151458
+            ]
+          },
+          {
+            "t": 4.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 2.3065,
+            "grip": 0.59829,
+            "observed": [
+              -0.0808146,
+              -0.2400621,
+              0.0139422
+            ],
+            "truth": [
+              -0.0825374,
+              -0.2389481,
+              0.0149962
+            ]
+          },
+          {
+            "t": 5.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 2.2285,
+            "grip": 0.44153,
+            "observed": [
+              -0.0808262,
+              -0.240038,
+              0.0140639
+            ],
+            "truth": [
+              -0.0825391,
+              -0.2389597,
+              0.0149964
+            ]
+          },
+          {
+            "t": 6.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 2.2124,
+            "grip": 0.05946,
+            "observed": [
+              -0.0809954,
+              -0.2385361,
+              0.0155301
+            ],
+            "truth": [
+              -0.0825432,
+              -0.2372859,
+              0.0164976
+            ]
+          }
+        ],
+        "guard_histogram": {
+          "clamped:range_or_rate": 103
+        },
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/before-win-13/case/case.json",
+          "sha256": "ed62d5aa4827f32497a51d831d58fbc7aad8134ab0ea2bffcbed8e258b8f4589"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/before-win-13/case/trajectory.json",
+          "sha256": "79be5768c5e94b7276f60917b2c561adf1c0a4d65dc6fa22f64a1b1ab5450c65"
+        },
+        "source_commit": "c322d650fe36d6ff55b1dcb4893e0f3be1e176e7"
+      },
+      "seed37": {
+        "task": "tabletop_pick_place_reserve_31_37_41@v1",
+        "index": 19,
+        "seed": 37,
+        "seed_episode": 9,
+        "start_pos": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "end_pos": [
+          0.0306772,
+          -0.218101,
+          0.0149999
+        ],
+        "sensor": "fixed",
+        "pick": "pick-act-residual-4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c.onnx",
+        "place": "place-v1.onnx",
+        "success": false,
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "failed",
+            "detail": "policy place failed (horizon reached)"
+          }
+        ],
+        "release_contacts": {
+          "sample_sim_t": 16.500000000001734,
+          "cube_z_m": 0.014999947532828928,
+          "gripper_opening": 0.8056733899263743,
+          "bin_floor_contact": false,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": false
+        },
+        "statistics": {
+          "skill.manip.pick": {
+            "samples": 300,
+            "held_samples": 10,
+            "peak_cube_z_m": 0.06812,
+            "lowest_ee_z_m": 0.0267836,
+            "min_lateral_gap_during_close_mm": 8.623,
+            "closest_to_bin_xy_mm": 90.345,
+            "inside_region_samples": 0,
+            "end_cube": [
+              0.0531471,
+              -0.2014733,
+              0.06812
+            ],
+            "held_at_end": true,
+            "opening_transitions": [
+              {
+                "t": 0.44,
+                "cube": [
+                  0.0582832,
+                  -0.1969936,
+                  0.0149999
+                ],
+                "ee": [
+                  0.000277,
+                  -0.2367104,
+                  0.0935741
+                ]
+              }
+            ]
+          },
+          "skill.manip.place": {
+            "samples": 501,
+            "held_samples": 5,
+            "peak_cube_z_m": 0.0706078,
+            "lowest_ee_z_m": 0.0813531,
+            "min_lateral_gap_during_close_mm": 9.629,
+            "closest_to_bin_xy_mm": 110.045,
+            "inside_region_samples": 0,
+            "end_cube": [
+              0.0306772,
+              -0.218101,
+              0.0149999
+            ],
+            "held_at_end": false,
+            "opening_transitions": [
+              {
+                "t": 8.96,
+                "cube": [
+                  0.0306772,
+                  -0.218101,
+                  0.0149999
+                ],
+                "ee": [
+                  0.1588001,
+                  -0.1805876,
+                  0.0885717
+                ]
+              }
+            ]
+          }
+        },
+        "vision_error_median_mm": 1.1545,
+        "vision_error_max_mm": 6.6768,
+        "first_place_sample": {
+          "t": 6.22,
+          "cube": [
+            0.052174,
+            -0.2019865,
+            0.0690902
+          ],
+          "ee": [
+            0.0607916,
+            -0.2019152,
+            0.0813531
+          ],
+          "grip": 0.22872,
+          "command_grip": 0.22390933334827423,
+          "held": true
+        },
+        "first_loss_of_geometric_hold": {
+          "offset_s": 0.1,
+          "cube": [
+            0.0385989,
+            -0.2127167,
+            0.0511063
+          ],
+          "jaw": 0.21932,
+          "horizontal_distance_to_bin_mm": 125.732
+        },
+        "distance_to_bin_center_at_end_mm": 134.819,
+        "early_observations": [
+          {
+            "t": 0.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 1.3029,
+            "grip": 0.0,
+            "observed": [
+              0.0586407,
+              -0.1976112,
+              0.0160898
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149998
+            ]
+          },
+          {
+            "t": 1.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 1.3029,
+            "grip": 0.59412,
+            "observed": [
+              0.0586407,
+              -0.1976112,
+              0.01609
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 2.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 3.5172,
+            "grip": 0.59423,
+            "observed": [
+              0.0565055,
+              -0.1981887,
+              0.0177896
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 3.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 4.0783,
+            "grip": 0.59355,
+            "observed": [
+              0.0575175,
+              -0.200292,
+              0.0175469
+            ],
+            "truth": [
+              0.0591063,
+              -0.1969848,
+              0.0157662
+            ]
+          },
+          {
+            "t": 4.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 6.6768,
+            "grip": 0.59204,
+            "observed": [
+              0.0585178,
+              -0.2049528,
+              0.0172079
+            ],
+            "truth": [
+              0.0619187,
+              -0.1996562,
+              0.0149809
+            ]
+          },
+          {
+            "t": 5.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 6.3791,
+            "grip": 0.23143,
+            "observed": [
+              0.0547311,
+              -0.2059466,
+              0.0198494
+            ],
+            "truth": [
+              0.0574869,
+              -0.200266,
+              0.0189391
+            ]
+          },
+          {
+            "t": 6.2,
+            "phase": "skill.manip.place",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 5.7142,
+            "grip": 0.22832,
+            "observed": [
+              0.0509601,
+              -0.2067523,
+              0.068087
+            ],
+            "truth": [
+              0.0531471,
+              -0.2014733,
+              0.06812
+            ]
+          }
+        ],
+        "guard_histogram": {
+          "clamped:range_or_rate": 100
+        },
+        "case": {
+          "path": "outputs/linux-camera-20261129/3ae4c8c24a11/case-windows/holdout-19-fixed-dual/case.json",
+          "sha256": "660d7b92640727c1871d5a6742ba2fd516fefcd5d54390dd9ed003812a9b5325"
+        },
+        "trajectory": {
+          "path": "outputs/linux-camera-20261129/3ae4c8c24a11/case-windows/holdout-19-fixed-dual/trajectory.json",
+          "sha256": "054d51a74f8e05895b82595f671a3afe260ec4bf62feead4ba5853700e711f6f"
+        },
+        "source_commit": "3ae4c8c24a1144245db695c4f866912611dcd854"
+      }
+    },
+    "linux": {
+      "seed13": {
+        "task": "tabletop_pick_place_validation_13_17_23@v1",
+        "index": 1,
+        "seed": 13,
+        "seed_episode": 1,
+        "start_pos": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "end_pos": [
+          -0.0761783,
+          -0.2405478,
+          0.0149999
+        ],
+        "sensor": "adaptive",
+        "pick": "pick-color.onnx",
+        "place": "place-v1.onnx",
+        "success": false,
+        "steps": [
+          {
+            "id": "s1",
+            "status": "failed",
+            "detail": "policy pick failed (horizon reached)"
+          },
+          {
+            "id": "s2",
+            "status": "skipped",
+            "detail": "dependency s1 failed"
+          }
+        ],
+        "release_contacts": {
+          "sample_sim_t": 12.200000000000744,
+          "cube_z_m": 0.014999947532828887,
+          "gripper_opening": 0.003249506359531303,
+          "bin_floor_contact": false,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": false
+        },
+        "statistics": {
+          "skill.manip.pick": {
+            "samples": 600,
+            "held_samples": 0,
+            "peak_cube_z_m": 0.0199873,
+            "lowest_ee_z_m": 0.0264155,
+            "min_lateral_gap_during_close_mm": 8.814,
+            "closest_to_bin_xy_mm": 239.533,
+            "inside_region_samples": 0,
+            "end_cube": [
+              -0.0761783,
+              -0.2405478,
+              0.0149999
+            ],
+            "held_at_end": false,
+            "opening_transitions": [
+              {
+                "t": 0.44,
+                "cube": [
+                  -0.082718,
+                  -0.2390873,
+                  0.0149999
+                ],
+                "ee": [
+                  0.0002715,
+                  -0.2371368,
+                  0.0936317
+                ]
+              },
+              {
+                "t": 7.64,
+                "cube": [
+                  -0.0808891,
+                  -0.2405445,
+                  0.0149999
+                ],
+                "ee": [
+                  -0.0505328,
+                  -0.2211069,
+                  0.0933964
+                ]
+              }
+            ]
+          }
+        },
+        "vision_error_median_mm": 1.5843,
+        "vision_error_max_mm": 10.7672,
+        "first_place_sample": null,
+        "first_loss_of_geometric_hold": null,
+        "distance_to_bin_center_at_end_mm": 243.816,
+        "early_observations": [
+          {
+            "t": 0.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 2.5366,
+            "grip": 0.0,
+            "observed": [
+              -0.0849566,
+              -0.2382517,
+              0.0158511
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149998
+            ]
+          },
+          {
+            "t": 1.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 10.7672,
+            "grip": 0.59573,
+            "observed": [
+              -0.0926906,
+              -0.2354308,
+              0.0167634
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 2.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.7985,
+            "grip": 0.5992,
+            "observed": [
+              -0.0819241,
+              -0.239105,
+              0.0149168
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 3.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 2.4253,
+            "grip": 0.5996,
+            "observed": [
+              -0.0809622,
+              -0.2404041,
+              0.0139281
+            ],
+            "truth": [
+              -0.0827095,
+              -0.2392438,
+              0.0151457
+            ]
+          },
+          {
+            "t": 4.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 2.3829,
+            "grip": 0.59829,
+            "observed": [
+              -0.0807354,
+              -0.2400602,
+              0.0139029
+            ],
+            "truth": [
+              -0.082537,
+              -0.2389478,
+              0.0149962
+            ]
+          },
+          {
+            "t": 5.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 2.3237,
+            "grip": 0.44142,
+            "observed": [
+              -0.0807614,
+              -0.2400591,
+              0.0139807
+            ],
+            "truth": [
+              -0.0825386,
+              -0.2389594,
+              0.0149964
+            ]
+          },
+          {
+            "t": 6.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 2.2009,
+            "grip": 0.05931,
+            "observed": [
+              -0.080988,
+              -0.2384918,
+              0.015537
+            ],
+            "truth": [
+              -0.0825426,
+              -0.2372732,
+              0.0165076
+            ]
+          }
+        ],
+        "guard_histogram": {
+          "clamped:range_or_rate": 104
+        },
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/before-linux-13/case.json",
+          "sha256": "43d9a4a61fbfd56cc386f49c8ea3530fc87cb01c629b494853351a2bb5c9c1b4"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/before-linux-13/trajectory.json",
+          "sha256": "f1ba8599b38e0edfb3471e975a769b0c40b0a0a7ccdb6aa8e77313d80aa9f5b1"
+        },
+        "source_commit": "3ae4c8c24a1144245db695c4f866912611dcd854"
+      },
+      "seed37": {
+        "task": "tabletop_pick_place_reserve_31_37_41@v1",
+        "index": 19,
+        "seed": 37,
+        "seed_episode": 9,
+        "start_pos": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "end_pos": [
+          0.1491381,
+          -0.185874,
+          0.0209999
+        ],
+        "sensor": "adaptive",
+        "pick": "pick-color.onnx",
+        "place": "place-v1.onnx",
+        "success": true,
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "release_contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.020999947532828928,
+          "gripper_opening": 0.7959427261330035,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "statistics": {
+          "skill.manip.pick": {
+            "samples": 300,
+            "held_samples": 23,
+            "peak_cube_z_m": 0.0815483,
+            "lowest_ee_z_m": 0.0265196,
+            "min_lateral_gap_during_close_mm": 7.434,
+            "closest_to_bin_xy_mm": 90.345,
+            "inside_region_samples": 0,
+            "end_cube": [
+              0.0495567,
+              -0.2032773,
+              0.0815483
+            ],
+            "held_at_end": true,
+            "opening_transitions": [
+              {
+                "t": 0.44,
+                "cube": [
+                  0.0582832,
+                  -0.1969936,
+                  0.0149999
+                ],
+                "ee": [
+                  0.000277,
+                  -0.2367104,
+                  0.0935741
+                ]
+              }
+            ]
+          },
+          "skill.manip.place": {
+            "samples": 151,
+            "held_samples": 115,
+            "peak_cube_z_m": 0.1076513,
+            "lowest_ee_z_m": 0.087785,
+            "min_lateral_gap_during_close_mm": null,
+            "closest_to_bin_xy_mm": 8.303,
+            "inside_region_samples": 63,
+            "end_cube": [
+              0.1491381,
+              -0.185874,
+              0.0209999
+            ],
+            "held_at_end": false,
+            "opening_transitions": [
+              {
+                "t": 8.54,
+                "cube": [
+                  0.1510041,
+                  -0.183808,
+                  0.0367192
+                ],
+                "ee": [
+                  0.1591461,
+                  -0.1802802,
+                  0.0882221
+                ]
+              }
+            ]
+          }
+        },
+        "vision_error_median_mm": 4.0875,
+        "vision_error_max_mm": 6.4761,
+        "first_place_sample": {
+          "t": 6.22,
+          "cube": [
+            0.0490633,
+            -0.2034184,
+            0.0817406
+          ],
+          "ee": [
+            0.0562342,
+            -0.2015405,
+            0.094185
+          ],
+          "grip": 0.17037,
+          "command_grip": 0.0,
+          "held": true
+        },
+        "first_loss_of_geometric_hold": {
+          "offset_s": 2.3,
+          "cube": [
+            0.1511693,
+            -0.1839108,
+            0.0517174
+          ],
+          "jaw": 0.19825,
+          "horizontal_distance_to_bin_mm": 9.658
+        },
+        "distance_to_bin_center_at_end_mm": 12.348,
+        "early_observations": [
+          {
+            "t": 0.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 1.3029,
+            "grip": 0.0,
+            "observed": [
+              0.0586407,
+              -0.1976112,
+              0.0160898
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149998
+            ]
+          },
+          {
+            "t": 1.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 1.3029,
+            "grip": 0.59412,
+            "observed": [
+              0.0586407,
+              -0.1976112,
+              0.01609
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 2.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 3.5172,
+            "grip": 0.59423,
+            "observed": [
+              0.0565053,
+              -0.1981886,
+              0.0177895
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 3.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 4.0875,
+            "grip": 0.59355,
+            "observed": [
+              0.0575353,
+              -0.200293,
+              0.0175814
+            ],
+            "truth": [
+              0.0591063,
+              -0.1969848,
+              0.0157662
+            ]
+          },
+          {
+            "t": 4.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 6.0629,
+            "grip": 0.59203,
+            "observed": [
+              0.0586029,
+              -0.2059799,
+              0.0169856
+            ],
+            "truth": [
+              0.0617225,
+              -0.2011751,
+              0.0150006
+            ]
+          },
+          {
+            "t": 5.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 6.4761,
+            "grip": 0.17358,
+            "observed": [
+              0.055908,
+              -0.2078671,
+              0.0196432
+            ],
+            "truth": [
+              0.058753,
+              -0.2021443,
+              0.0185964
+            ]
+          },
+          {
+            "t": 6.2,
+            "phase": "skill.manip.place",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 5.6923,
+            "grip": 0.17042,
+            "observed": [
+              0.0476455,
+              -0.2086391,
+              0.0815064
+            ],
+            "truth": [
+              0.0495567,
+              -0.2032773,
+              0.0815483
+            ]
+          }
+        ],
+        "guard_histogram": {
+          "clamped:range_or_rate": 127
+        },
+        "case": {
+          "path": "outputs/linux-camera-20261129/3ae4c8c24a11/case-linux/holdout-19-adaptive-dual/case.json",
+          "sha256": "4db84624c093132abe6ecce57a1c8c6f241e2909a512a12b5896c3b7c787237d"
+        },
+        "trajectory": {
+          "path": "outputs/linux-camera-20261129/3ae4c8c24a11/case-linux/holdout-19-adaptive-dual/trajectory.json",
+          "sha256": "690ba7040d17de8654e07c1c5bdbef0e9d0881beb61adc43be954b85a8019f7d"
+        },
+        "source_commit": "3ae4c8c24a1144245db695c4f866912611dcd854"
+      }
+    }
+  },
+  "after_targeted": {
+    "windows": {
+      "seed13": {
+        "task": "tabletop_pick_place_validation_13_17_23@v1",
+        "index": 1,
+        "seed": 13,
+        "seed_episode": 1,
+        "start_pos": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "end_pos": [
+          0.1493005,
+          -0.1821062,
+          0.0209999
+        ],
+        "sensor": "fixed",
+        "pick": "pick-act-residual-0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51.onnx",
+        "place": "place-v1.onnx",
+        "success": true,
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "release_contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.020999947532828925,
+          "gripper_opening": 0.7951416982372325,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "statistics": {
+          "skill.manip.pick": {
+            "samples": 300,
+            "held_samples": 28,
+            "peak_cube_z_m": 0.0793289,
+            "lowest_ee_z_m": 0.0263246,
+            "min_lateral_gap_during_close_mm": 7.452,
+            "closest_to_bin_xy_mm": 248.468,
+            "inside_region_samples": 0,
+            "end_cube": [
+              -0.0901381,
+              -0.2326174,
+              0.0793289
+            ],
+            "held_at_end": true,
+            "opening_transitions": [
+              {
+                "t": 0.44,
+                "cube": [
+                  -0.082718,
+                  -0.2390873,
+                  0.0149999
+                ],
+                "ee": [
+                  0.0002537,
+                  -0.2371323,
+                  0.0936313
+                ]
+              }
+            ]
+          },
+          "skill.manip.place": {
+            "samples": 151,
+            "held_samples": 105,
+            "peak_cube_z_m": 0.1053251,
+            "lowest_ee_z_m": 0.0873095,
+            "min_lateral_gap_during_close_mm": null,
+            "closest_to_bin_xy_mm": 10.905,
+            "inside_region_samples": 73,
+            "end_cube": [
+              0.1493005,
+              -0.1821062,
+              0.0209999
+            ],
+            "held_at_end": false,
+            "opening_transitions": [
+              {
+                "t": 8.34,
+                "cube": [
+                  0.146336,
+                  -0.1835585,
+                  0.0365878
+                ],
+                "ee": [
+                  0.1569178,
+                  -0.1826085,
+                  0.0880107
+                ]
+              }
+            ]
+          }
+        },
+        "vision_error_median_mm": 0.0008,
+        "vision_error_max_mm": 1.3834,
+        "first_place_sample": {
+          "t": 6.22,
+          "cube": [
+            -0.0891864,
+            -0.2330267,
+            0.0795157
+          ],
+          "ee": [
+            -0.0815517,
+            -0.2321437,
+            0.0920418
+          ],
+          "grip": 0.18358,
+          "command_grip": 0.0,
+          "held": true
+        },
+        "first_loss_of_geometric_hold": {
+          "offset_s": 2.1,
+          "cube": [
+            0.1471945,
+            -0.1838576,
+            0.0520408
+          ],
+          "jaw": 0.2067,
+          "horizontal_distance_to_bin_mm": 13.374
+        },
+        "distance_to_bin_center_at_end_mm": 10.905,
+        "early_observations": [
+          {
+            "t": 0.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 1.3834,
+            "grip": 0.0,
+            "observed": [
+              -0.0814554,
+              -0.2385219,
+              0.0149998
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149998
+            ]
+          },
+          {
+            "t": 1.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0007,
+            "grip": 0.59572,
+            "observed": [
+              -0.0827182,
+              -0.2390869,
+              0.0150005
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 2.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0007,
+            "grip": 0.59839,
+            "observed": [
+              -0.0827182,
+              -0.2390869,
+              0.0150005
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 3.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0008,
+            "grip": 0.59908,
+            "observed": [
+              -0.0827181,
+              -0.2390869,
+              0.0150006
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 4.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0008,
+            "grip": 0.55995,
+            "observed": [
+              -0.0827173,
+              -0.2390869,
+              0.015
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 5.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0016,
+            "grip": 0.18537,
+            "observed": [
+              -0.0822589,
+              -0.23841,
+              0.0246641
+            ],
+            "truth": [
+              -0.0822597,
+              -0.2384095,
+              0.0246628
+            ]
+          },
+          {
+            "t": 6.2,
+            "phase": "skill.manip.place",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0009,
+            "grip": 0.18361,
+            "observed": [
+              -0.0901376,
+              -0.2326178,
+              0.0793296
+            ],
+            "truth": [
+              -0.0901381,
+              -0.2326174,
+              0.0793289
+            ]
+          }
+        ],
+        "guard_histogram": {
+          "clamped:range_or_rate": 78
+        },
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/seed13/case.json",
+          "sha256": "498b19e5eab0da2bc88b2967f484bb9b4ab397e6ac04cca9aa5f880e004fe4c7"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/seed13/trajectory.json",
+          "sha256": "b4684971f65d8853b721bea25b55594e1f374f3ae9722ef905d8f39067604e01"
+        }
+      },
+      "seed37": {
+        "task": "tabletop_pick_place_reserve_31_37_41@v1",
+        "index": 19,
+        "seed": 37,
+        "seed_episode": 9,
+        "start_pos": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "end_pos": [
+          0.1518249,
+          -0.1814414,
+          0.020998
+        ],
+        "sensor": "fixed",
+        "pick": "pick-act-residual-0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51.onnx",
+        "place": "place-v1.onnx",
+        "success": true,
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "release_contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.02099801708816532,
+          "gripper_opening": 0.8003061845531427,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "statistics": {
+          "skill.manip.pick": {
+            "samples": 300,
+            "held_samples": 18,
+            "peak_cube_z_m": 0.0773969,
+            "lowest_ee_z_m": 0.0265129,
+            "min_lateral_gap_during_close_mm": 8.194,
+            "closest_to_bin_xy_mm": 102.374,
+            "inside_region_samples": 0,
+            "end_cube": [
+              0.0509681,
+              -0.1980801,
+              0.0773969
+            ],
+            "held_at_end": true,
+            "opening_transitions": [
+              {
+                "t": 0.44,
+                "cube": [
+                  0.0582832,
+                  -0.1969936,
+                  0.0149999
+                ],
+                "ee": [
+                  0.0002734,
+                  -0.2367124,
+                  0.0935741
+                ]
+              }
+            ]
+          },
+          "skill.manip.place": {
+            "samples": 151,
+            "held_samples": 126,
+            "peak_cube_z_m": 0.1066056,
+            "lowest_ee_z_m": 0.0879868,
+            "min_lateral_gap_during_close_mm": null,
+            "closest_to_bin_xy_mm": 8.297,
+            "inside_region_samples": 53,
+            "end_cube": [
+              0.1518249,
+              -0.1814414,
+              0.020998
+            ],
+            "held_at_end": false,
+            "opening_transitions": [
+              {
+                "t": 8.74,
+                "cube": [
+                  0.1491045,
+                  -0.1805816,
+                  0.0464722
+                ],
+                "ee": [
+                  0.1589946,
+                  -0.1804713,
+                  0.0884205
+                ]
+              }
+            ]
+          }
+        },
+        "vision_error_median_mm": 0.0006,
+        "vision_error_max_mm": 0.6269,
+        "first_place_sample": {
+          "t": 6.22,
+          "cube": [
+            0.0499291,
+            -0.1981581,
+            0.0778491
+          ],
+          "ee": [
+            0.0578741,
+            -0.2003508,
+            0.090452
+          ],
+          "grip": 0.19475,
+          "command_grip": 0.01062166690826416,
+          "held": true
+        },
+        "first_loss_of_geometric_hold": {
+          "offset_s": 2.52,
+          "cube": [
+            0.1491045,
+            -0.1805816,
+            0.0464722
+          ],
+          "jaw": 0.22398,
+          "horizontal_distance_to_bin_mm": 10.911
+        },
+        "distance_to_bin_center_at_end_mm": 8.301,
+        "early_observations": [
+          {
+            "t": 0.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 0.6269,
+            "grip": 0.0,
+            "observed": [
+              0.0579348,
+              -0.1975147,
+              0.0149998
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149998
+            ]
+          },
+          {
+            "t": 1.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 0.6269,
+            "grip": 0.59414,
+            "observed": [
+              0.0579348,
+              -0.1975147,
+              0.015
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 2.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0002,
+            "grip": 0.59421,
+            "observed": [
+              0.0582834,
+              -0.1969937,
+              0.0149999
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 3.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0003,
+            "grip": 0.59377,
+            "observed": [
+              0.0582831,
+              -0.1969937,
+              0.0150001
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 4.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0003,
+            "grip": 0.58866,
+            "observed": [
+              0.0582832,
+              -0.1969937,
+              0.0150002
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 5.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.001,
+            "grip": 0.19787,
+            "observed": [
+              0.0577631,
+              -0.1975533,
+              0.0182102
+            ],
+            "truth": [
+              0.0577622,
+              -0.1975536,
+              0.0182104
+            ]
+          },
+          {
+            "t": 6.2,
+            "phase": "skill.manip.place",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0012,
+            "grip": 0.19481,
+            "observed": [
+              0.050967,
+              -0.1980804,
+              0.0773965
+            ],
+            "truth": [
+              0.0509681,
+              -0.1980801,
+              0.0773969
+            ]
+          }
+        ],
+        "guard_histogram": {
+          "clamped:range_or_rate": 116
+        },
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/seed37/case.json",
+          "sha256": "39435dd43cc340b48a7b2adf8c580abb8ff65a089487c54cfe9ff83615301028"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/seed37/trajectory.json",
+          "sha256": "852bfcfab0aed9613049d0de61d89834e7a5aa5519a51197e4a7e78428de244f"
+        }
+      }
+    },
+    "linux": {
+      "seed13": {
+        "task": "tabletop_pick_place_validation_13_17_23@v1",
+        "index": 1,
+        "seed": 13,
+        "seed_episode": 1,
+        "start_pos": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "end_pos": [
+          0.1492972,
+          -0.1821014,
+          0.0209999
+        ],
+        "sensor": "adaptive",
+        "pick": "pick-truth.onnx",
+        "place": "place-v1.onnx",
+        "success": true,
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "release_contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.020999947532828935,
+          "gripper_opening": 0.795141637632177,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "statistics": {
+          "skill.manip.pick": {
+            "samples": 300,
+            "held_samples": 28,
+            "peak_cube_z_m": 0.0793291,
+            "lowest_ee_z_m": 0.0263241,
+            "min_lateral_gap_during_close_mm": 7.451,
+            "closest_to_bin_xy_mm": 248.468,
+            "inside_region_samples": 0,
+            "end_cube": [
+              -0.0901367,
+              -0.2326177,
+              0.0793291
+            ],
+            "held_at_end": true,
+            "opening_transitions": [
+              {
+                "t": 0.44,
+                "cube": [
+                  -0.082718,
+                  -0.2390873,
+                  0.0149999
+                ],
+                "ee": [
+                  0.0002538,
+                  -0.2371324,
+                  0.0936313
+                ]
+              }
+            ]
+          },
+          "skill.manip.place": {
+            "samples": 151,
+            "held_samples": 105,
+            "peak_cube_z_m": 0.105325,
+            "lowest_ee_z_m": 0.0873095,
+            "min_lateral_gap_during_close_mm": null,
+            "closest_to_bin_xy_mm": 10.907,
+            "inside_region_samples": 73,
+            "end_cube": [
+              0.1492972,
+              -0.1821014,
+              0.0209999
+            ],
+            "held_at_end": false,
+            "opening_transitions": [
+              {
+                "t": 8.34,
+                "cube": [
+                  0.1463334,
+                  -0.1835578,
+                  0.036584
+                ],
+                "ee": [
+                  0.1569179,
+                  -0.1826083,
+                  0.0880106
+                ]
+              }
+            ]
+          }
+        },
+        "vision_error_median_mm": 0.0,
+        "vision_error_max_mm": 1.3766,
+        "first_place_sample": {
+          "t": 6.22,
+          "cube": [
+            -0.0891849,
+            -0.233027,
+            0.0795159
+          ],
+          "ee": [
+            -0.0815502,
+            -0.2321439,
+            0.0920423
+          ],
+          "grip": 0.18358,
+          "command_grip": 0.0,
+          "held": true
+        },
+        "first_loss_of_geometric_hold": {
+          "offset_s": 2.1,
+          "cube": [
+            0.1471924,
+            -0.183857,
+            0.0520378
+          ],
+          "jaw": 0.20671,
+          "horizontal_distance_to_bin_mm": 13.376
+        },
+        "distance_to_bin_center_at_end_mm": 10.907,
+        "early_observations": [
+          {
+            "t": 0.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 1.3766,
+            "grip": 0.0,
+            "observed": [
+              -0.0814629,
+              -0.2385219,
+              0.0149998
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149998
+            ]
+          },
+          {
+            "t": 1.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0,
+            "grip": 0.59572,
+            "observed": [
+              -0.082718,
+              -0.2390873,
+              0.015
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 2.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0,
+            "grip": 0.59839,
+            "observed": [
+              -0.082718,
+              -0.2390873,
+              0.015
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 3.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0,
+            "grip": 0.59908,
+            "observed": [
+              -0.082718,
+              -0.2390873,
+              0.015
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 4.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0,
+            "grip": 0.55994,
+            "observed": [
+              -0.082718,
+              -0.2390873,
+              0.015
+            ],
+            "truth": [
+              -0.082718,
+              -0.2390873,
+              0.0149999
+            ]
+          },
+          {
+            "t": 5.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0001,
+            "grip": 0.18537,
+            "observed": [
+              -0.0822594,
+              -0.2384097,
+              0.0246649
+            ],
+            "truth": [
+              -0.0822594,
+              -0.2384097,
+              0.0246649
+            ]
+          },
+          {
+            "t": 6.2,
+            "phase": "skill.manip.place",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0,
+            "grip": 0.18361,
+            "observed": [
+              -0.0901367,
+              -0.2326177,
+              0.0793291
+            ],
+            "truth": [
+              -0.0901367,
+              -0.2326177,
+              0.0793291
+            ]
+          }
+        ],
+        "guard_histogram": {
+          "clamped:range_or_rate": 78
+        },
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/linux-seed13/case.json",
+          "sha256": "98fe301e7e20effc90bb9748e90c1528968363753a4a5d5db1ab1e966099de04"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/linux-seed13/trajectory.json",
+          "sha256": "de197b5626b9c41c3d73b1e211d62ed0a478b4c70ff8691915ca5c9bc256cb52"
+        }
+      },
+      "seed37": {
+        "task": "tabletop_pick_place_reserve_31_37_41@v1",
+        "index": 19,
+        "seed": 37,
+        "seed_episode": 9,
+        "start_pos": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "end_pos": [
+          0.1518358,
+          -0.1814552,
+          0.0209999
+        ],
+        "sensor": "adaptive",
+        "pick": "pick-truth.onnx",
+        "place": "place-v1.onnx",
+        "success": true,
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "release_contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.02099994753282891,
+          "gripper_opening": 0.8003062762426435,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "statistics": {
+          "skill.manip.pick": {
+            "samples": 300,
+            "held_samples": 18,
+            "peak_cube_z_m": 0.0773967,
+            "lowest_ee_z_m": 0.026513,
+            "min_lateral_gap_during_close_mm": 8.193,
+            "closest_to_bin_xy_mm": 102.373,
+            "inside_region_samples": 0,
+            "end_cube": [
+              0.050968,
+              -0.1980803,
+              0.0773967
+            ],
+            "held_at_end": true,
+            "opening_transitions": [
+              {
+                "t": 0.44,
+                "cube": [
+                  0.0582832,
+                  -0.1969936,
+                  0.0149999
+                ],
+                "ee": [
+                  0.0002734,
+                  -0.2367124,
+                  0.0935741
+                ]
+              }
+            ]
+          },
+          "skill.manip.place": {
+            "samples": 151,
+            "held_samples": 126,
+            "peak_cube_z_m": 0.1066057,
+            "lowest_ee_z_m": 0.0879868,
+            "min_lateral_gap_during_close_mm": null,
+            "closest_to_bin_xy_mm": 8.291,
+            "inside_region_samples": 53,
+            "end_cube": [
+              0.1518358,
+              -0.1814552,
+              0.0209999
+            ],
+            "held_at_end": false,
+            "opening_transitions": [
+              {
+                "t": 8.74,
+                "cube": [
+                  0.1491063,
+                  -0.1805859,
+                  0.04647
+                ],
+                "ee": [
+                  0.1589946,
+                  -0.1804713,
+                  0.0884206
+                ]
+              }
+            ]
+          }
+        },
+        "vision_error_median_mm": 0.0,
+        "vision_error_max_mm": 0.6269,
+        "first_place_sample": {
+          "t": 6.22,
+          "cube": [
+            0.049929,
+            -0.1981582,
+            0.0778488
+          ],
+          "ee": [
+            0.0578739,
+            -0.2003499,
+            0.0904518
+          ],
+          "grip": 0.19475,
+          "command_grip": 0.010626807808876038,
+          "held": true
+        },
+        "first_loss_of_geometric_hold": {
+          "offset_s": 2.52,
+          "cube": [
+            0.1491063,
+            -0.1805859,
+            0.04647
+          ],
+          "jaw": 0.22398,
+          "horizontal_distance_to_bin_mm": 10.909
+        },
+        "distance_to_bin_center_at_end_mm": 8.293,
+        "early_observations": [
+          {
+            "t": 0.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 0.6269,
+            "grip": 0.0,
+            "observed": [
+              0.0579348,
+              -0.1975147,
+              0.0149998
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149998
+            ]
+          },
+          {
+            "t": 1.2,
+            "phase": "skill.manip.pick",
+            "camera": "top",
+            "source": "vision",
+            "error_mm": 0.6269,
+            "grip": 0.59414,
+            "observed": [
+              0.0579348,
+              -0.1975147,
+              0.015
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 2.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0,
+            "grip": 0.59421,
+            "observed": [
+              0.0582833,
+              -0.1969935,
+              0.015
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 3.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0,
+            "grip": 0.59377,
+            "observed": [
+              0.0582833,
+              -0.1969935,
+              0.015
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 4.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0,
+            "grip": 0.58866,
+            "observed": [
+              0.0582832,
+              -0.1969935,
+              0.015
+            ],
+            "truth": [
+              0.0582832,
+              -0.1969936,
+              0.0149999
+            ]
+          },
+          {
+            "t": 5.2,
+            "phase": "skill.manip.pick",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0001,
+            "grip": 0.19787,
+            "observed": [
+              0.0577624,
+              -0.1975536,
+              0.0182105
+            ],
+            "truth": [
+              0.0577625,
+              -0.1975535,
+              0.0182104
+            ]
+          },
+          {
+            "t": 6.2,
+            "phase": "skill.manip.place",
+            "camera": "side",
+            "source": "vision",
+            "error_mm": 0.0001,
+            "grip": 0.19481,
+            "observed": [
+              0.0509679,
+              -0.1980802,
+              0.0773967
+            ],
+            "truth": [
+              0.050968,
+              -0.1980803,
+              0.0773967
+            ]
+          }
+        ],
+        "guard_histogram": {
+          "clamped:range_or_rate": 116
+        },
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/linux-seed37/case.json",
+          "sha256": "0197fbc3e04b59793a7c6e8cc06007c7d46f275a37bf004f801ba2ab1609bfa8"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/linux-seed37/trajectory.json",
+          "sha256": "41058adbb3a7d8455ff9a323a81797dc50543d271d8aa92a51836be324b2ba13"
+        }
+      }
+    }
+  },
+  "factor_controls": {
+    "windows": {
+      "seed13-legacy-fixed-color": {
+        "index": 1,
+        "seed": 13,
+        "start": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "sensor_control": "legacy-fixed",
+        "pick_sha256": "4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "failed",
+            "detail": "policy pick failed (horizon reached)"
+          },
+          {
+            "id": "s2",
+            "status": "skipped",
+            "detail": "dependency s1 failed"
+          }
+        ],
+        "released": false,
+        "contacts": {
+          "sample_sim_t": 12.200000000000744,
+          "cube_z_m": 0.01499994753282892,
+          "gripper_opening": 0.0031192747874374755,
+          "bin_floor_contact": false,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": false
+        },
+        "pick_peak_cube_z_m": 0.017371,
+        "pick_held_samples": 0,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed13-legacy-fixed-color/case.json",
+          "sha256": "039bacde6b045a7a826e1e4ac4307f2ed37c3c4e61518cff7672ccd0d9f0eb62"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed13-legacy-fixed-color/trajectory.json",
+          "sha256": "79be5768c5e94b7276f60917b2c561adf1c0a4d65dc6fa22f64a1b1ab5450c65"
+        }
+      },
+      "seed13-fixed-color": {
+        "index": 1,
+        "seed": 13,
+        "start": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "sensor_control": "fixed",
+        "pick_sha256": "4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "released": true,
+        "contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.02099994753282892,
+          "gripper_opening": 0.795074992642548,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "pick_peak_cube_z_m": 0.0796967,
+        "pick_held_samples": 31,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed13-fixed-color/case.json",
+          "sha256": "d96a7ca3b939f4371599cbe57291e913656f4dcbf35e6f85b57eb948466f3e96"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed13-fixed-color/trajectory.json",
+          "sha256": "48527063009d730e7cba00ae63756a36a268583cece9e57880a894c9f88739be"
+        }
+      },
+      "seed13-legacy-fixed-truth": {
+        "index": 1,
+        "seed": 13,
+        "start": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "sensor_control": "legacy-fixed",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "failed",
+            "detail": "policy pick failed (horizon reached)"
+          },
+          {
+            "id": "s2",
+            "status": "skipped",
+            "detail": "dependency s1 failed"
+          }
+        ],
+        "released": false,
+        "contacts": {
+          "sample_sim_t": 12.200000000000744,
+          "cube_z_m": 0.014999947532828916,
+          "gripper_opening": 0.003047708838994858,
+          "bin_floor_contact": false,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": false
+        },
+        "pick_peak_cube_z_m": 0.019465,
+        "pick_held_samples": 0,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed13-legacy-fixed-truth/case.json",
+          "sha256": "94f62ec8d35dfbeeeeeb2451837a4cbd5207fe9980082e91eaca233082d0f98f"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed13-legacy-fixed-truth/trajectory.json",
+          "sha256": "9139b7075c0aceb04f861709a8aaf9ffef1244c1b2521dd971092f7b00a85bbb"
+        }
+      },
+      "seed37-legacy-fixed-color": {
+        "index": 19,
+        "seed": 37,
+        "start": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "sensor_control": "legacy-fixed",
+        "pick_sha256": "4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "failed",
+            "detail": "policy place failed (horizon reached)"
+          }
+        ],
+        "released": false,
+        "contacts": {
+          "sample_sim_t": 16.500000000001734,
+          "cube_z_m": 0.014999947532828928,
+          "gripper_opening": 0.8056733899263743,
+          "bin_floor_contact": false,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": false
+        },
+        "pick_peak_cube_z_m": 0.06812,
+        "pick_held_samples": 10,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed37-legacy-fixed-color/case.json",
+          "sha256": "cb52c01a36c7687b3df69dfb6798478dccadaf79088deab6a92c9f9bdedfd78a"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed37-legacy-fixed-color/trajectory.json",
+          "sha256": "054d51a74f8e05895b82595f671a3afe260ec4bf62feead4ba5853700e711f6f"
+        }
+      },
+      "seed37-fixed-color": {
+        "index": 19,
+        "seed": 37,
+        "start": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "sensor_control": "fixed",
+        "pick_sha256": "4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "released": true,
+        "contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.020999947532828928,
+          "gripper_opening": 0.799736780864546,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "pick_peak_cube_z_m": 0.0778367,
+        "pick_held_samples": 18,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed37-fixed-color/case.json",
+          "sha256": "cfcb816715a0a839fa96c806fe648b8e8ae880e2dadfbcfe0e0210e9000b2493"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed37-fixed-color/trajectory.json",
+          "sha256": "266e28cb28d36465a5901d93d2a959a0248a01d28d5077a0e552e4bdb182e311"
+        }
+      },
+      "seed37-legacy-fixed-truth": {
+        "index": 19,
+        "seed": 37,
+        "start": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "sensor_control": "legacy-fixed",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "released": true,
+        "contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.02099994753282893,
+          "gripper_opening": 0.7990343369633667,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "pick_peak_cube_z_m": 0.0782422,
+        "pick_held_samples": 18,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed37-legacy-fixed-truth/case.json",
+          "sha256": "5d02f8168e15c680792f81d5ec2ada4831e5cffd032b57a23ac854ea9324e1e6"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-windows/seed37-legacy-fixed-truth/trajectory.json",
+          "sha256": "16ea67700bd0638662d1737e2099ace5043bccbb494255d48c35e8556edcca16"
+        }
+      }
+    },
+    "linux": {
+      "seed13-legacy-adaptive-color": {
+        "index": 1,
+        "seed": 13,
+        "start": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "sensor_control": "legacy-adaptive",
+        "pick_sha256": "4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "failed",
+            "detail": "policy pick failed (horizon reached)"
+          },
+          {
+            "id": "s2",
+            "status": "skipped",
+            "detail": "dependency s1 failed"
+          }
+        ],
+        "released": false,
+        "contacts": {
+          "sample_sim_t": 12.200000000000744,
+          "cube_z_m": 0.014999947532828887,
+          "gripper_opening": 0.003249506359531303,
+          "bin_floor_contact": false,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": false
+        },
+        "pick_peak_cube_z_m": 0.0199873,
+        "pick_held_samples": 0,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed13-legacy-adaptive-color/case.json",
+          "sha256": "d97cbfe736856f6bdb4d2849188c8716486ab60e0bf198c3ccf2048639a226db"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed13-legacy-adaptive-color/trajectory.json",
+          "sha256": "f1ba8599b38e0edfb3471e975a769b0c40b0a0a7ccdb6aa8e77313d80aa9f5b1"
+        }
+      },
+      "seed13-adaptive-color": {
+        "index": 1,
+        "seed": 13,
+        "start": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "sensor_control": "adaptive",
+        "pick_sha256": "4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "released": true,
+        "contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.02099994753282894,
+          "gripper_opening": 0.7950934913530517,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "pick_peak_cube_z_m": 0.0797914,
+        "pick_held_samples": 31,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed13-adaptive-color/case.json",
+          "sha256": "9fd765118da0c1374972b8421c9b6a15455e736a97006fa2850becb8dac97237"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed13-adaptive-color/trajectory.json",
+          "sha256": "0aa3ea4c01d1118d1339177442c680fe9133cda98dcd0b055aa39b6cbf264029"
+        }
+      },
+      "seed13-legacy-adaptive-truth": {
+        "index": 1,
+        "seed": 13,
+        "start": [
+          -0.082718,
+          -0.2390873,
+          0.0149998
+        ],
+        "sensor_control": "legacy-adaptive",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "failed",
+            "detail": "policy pick failed (horizon reached)"
+          },
+          {
+            "id": "s2",
+            "status": "skipped",
+            "detail": "dependency s1 failed"
+          }
+        ],
+        "released": false,
+        "contacts": {
+          "sample_sim_t": 12.200000000000744,
+          "cube_z_m": 0.014999947532828921,
+          "gripper_opening": 0.00296868671233903,
+          "bin_floor_contact": false,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": false
+        },
+        "pick_peak_cube_z_m": 0.0202759,
+        "pick_held_samples": 0,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed13-legacy-adaptive-truth/case.json",
+          "sha256": "ecc304bf740fc1c68889b6bf52098213bff9cfa3ceb7c60cc4b66d0da472992f"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed13-legacy-adaptive-truth/trajectory.json",
+          "sha256": "2268d04c53bb82fb78e9d2bd904fb4ddb4dcd19cf78f90f7ab21d4bc22acc595"
+        }
+      },
+      "seed37-legacy-adaptive-color": {
+        "index": 19,
+        "seed": 37,
+        "start": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "sensor_control": "legacy-adaptive",
+        "pick_sha256": "4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "released": true,
+        "contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.020999947532828928,
+          "gripper_opening": 0.7959427261330035,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "pick_peak_cube_z_m": 0.0815483,
+        "pick_held_samples": 23,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed37-legacy-adaptive-color/case.json",
+          "sha256": "7a73d84e36ee0f5643e58cc3b19fbecdbb92e2a53163ba235e985149a8a8ae3f"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed37-legacy-adaptive-color/trajectory.json",
+          "sha256": "690ba7040d17de8654e07c1c5bdbef0e9d0881beb61adc43be954b85a8019f7d"
+        }
+      },
+      "seed37-adaptive-color": {
+        "index": 19,
+        "seed": 37,
+        "start": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "sensor_control": "adaptive",
+        "pick_sha256": "4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "released": true,
+        "contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.02099994753282894,
+          "gripper_opening": 0.7997367612702178,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "pick_peak_cube_z_m": 0.0778365,
+        "pick_held_samples": 18,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed37-adaptive-color/case.json",
+          "sha256": "4de7d651202a84f6fdcbc9c3b167b46496f515c3ef84cf176c49b123fe4b8c69"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed37-adaptive-color/trajectory.json",
+          "sha256": "fa6ae354f0ffce928d6666d7c383f32daa30e8dfc1b129a9515a8ab75c67e684"
+        }
+      },
+      "seed37-legacy-adaptive-truth": {
+        "index": 19,
+        "seed": 37,
+        "start": [
+          0.0582832,
+          -0.1969936,
+          0.0149998
+        ],
+        "sensor_control": "legacy-adaptive",
+        "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+        "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+        "steps": [
+          {
+            "id": "s1",
+            "status": "ok",
+            "detail": "obj_cube grasped by policy"
+          },
+          {
+            "id": "s2",
+            "status": "ok",
+            "detail": "obj_cube placed in bin_region by policy"
+          }
+        ],
+        "released": true,
+        "contacts": {
+          "sample_sim_t": 9.499999999999842,
+          "cube_z_m": 0.02099994753282894,
+          "gripper_opening": 0.7990267201391957,
+          "bin_floor_contact": true,
+          "fixed_jaw_contact": false,
+          "moving_jaw_contact": false,
+          "released": true
+        },
+        "pick_peak_cube_z_m": 0.0782461,
+        "pick_held_samples": 18,
+        "case": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed37-legacy-adaptive-truth/case.json",
+          "sha256": "63817dff4e246478c01fb933c657e8567d1a63237390c908a3610c0535c84200"
+        },
+        "trajectory": {
+          "path": "outputs/grasp-transfer-20261129/9f4ca0fd83e5/case-controls-linux/seed37-legacy-adaptive-truth/trajectory.json",
+          "sha256": "5517d5c6f1b874095671547785e9196ddc8840b498bf938cf2c1c393d7c5cc29"
+        }
+      }
+    }
+  },
+  "independent_sensor_validation": {
+    "source_commit": "9f4ca0fd83e53a2e884bc152d7dd410d09d9ad24",
+    "collection_seed": 829391,
+    "expert_episodes": 512,
+    "sampling": "Every 8th episode, every 50th frame. Re-render recorded joints and cube poses on Windows; both estimators see the same RGB-D pixels, fixed top then side. Offline geometry check, no control actions or fitting.",
+    "source_data_sha256": "836e54e7795830db1e0b0bd0b38efe2a1ed6537637186a6c007a850add04a21a",
+    "sampled": 384,
+    "legacy_available": 384,
+    "cube_available": 384,
+    "common": 384,
+    "position_mm_common": {
+      "legacy": {
+        "median": 3.259505,
+        "p95": 7.243841,
+        "max": 11.781217
+      },
+      "cube": {
+        "median": 0.000663,
+        "p95": 0.880625,
+        "max": 3.453509
+      }
+    },
+    "rotation_deg_common": {
+      "legacy": {
+        "median": 0.0,
+        "p95": 4.377071,
+        "max": 16.65724
+      },
+      "cube": {
+        "median": 0.00261,
+        "p95": 0.016232,
+        "max": 0.02436
+      }
+    },
+    "rotated_cases": 9,
+    "rotation_deg_if_rotated": {
+      "legacy": {
+        "median": 6.20295,
+        "p95": 14.613716,
+        "max": 16.65724
+      },
+      "cube": {
+        "median": 0.0074,
+        "p95": 0.020386,
+        "max": 0.02161
+      }
+    },
+    "raw_sha256": "8c1af98693c90e5cc09131d8e6fa59b72f8baee9108005b7a8987a50e471e46f"
+  },
+  "independent_collection": {
+    "seed": 829391,
+    "episodes": 512,
+    "expert_successes": 512,
+    "pick_frames": 142848,
+    "used_to_fit_shipped_weights": false,
+    "collection_log": {
+      "path": "outputs/grasp-transfer-20261129/collect512.log",
+      "sha256": "e108e46d9297c5f033f3591cd792fa51c4d8a89bd8a30c28c638c1cb61765918"
+    },
+    "conversion_log": {
+      "path": "outputs/grasp-transfer-20261129/convert512.log",
+      "sha256": "b9d8a0777c96cc7b1878c35bf24d332bb4e69b921887c31858ae2fb06769a4ef"
+    }
+  },
+  "exploratory": {
+    "scope": "Development probes on the starting runtime, some predictors or pose variants injected only in isolated study harnesses. These are not clean-code release results. The selected deployed solution uses existing immutable ONNX assets.",
+    "windows_studies": {
+      "independent_trajectory": {
+        "reference": {
+          "released": 28,
+          "scored": 30,
+          "passed": false,
+          "not_released": [
+            17,
+            21
+          ],
+          "raw_sha256": "c51ae8820f6bed15aaf950c4a1755960c82fd2882d1681b8a87338e5943af448"
+        },
+        "selection": {
+          "released": 28,
+          "scored": 30,
+          "passed": false,
+          "not_released": [
+            3,
+            26
+          ],
+          "raw_sha256": "9fc6ffea87f0d9fbc566b1e614a5b0a6e58862c29836857c0e14e7d4179387b9"
+        },
+        "additional_holdout": {
+          "released": 28,
+          "scored": 30,
+          "passed": false,
+          "not_released": [
+            5,
+            8
+          ],
+          "raw_sha256": "d184dd70c9652e2fc27105fc574b715824e1bd8b307a953905a9802f4168d364"
+        }
+      },
+      "trajectory_with_static_calibration": {
+        "reference": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "d1c08c9f11b94e382bad6e836059df936355d3a99fb345a8bef2f760364e3d6f"
+        },
+        "selection": {
+          "released": 29,
+          "scored": 30,
+          "passed": false,
+          "not_released": [
+            26
+          ],
+          "raw_sha256": "ebed49c61a4c2254ae165f07605feb22b6f0d3ad3034d47869a38335c80abe4c"
+        },
+        "additional_holdout": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "419c19069f918a1b775ae974bf77a2ca977344337d5477c9639c28ea6a25b257"
+        }
+      },
+      "depth_center_only_existing_act": {
+        "reference": {
+          "released": 29,
+          "scored": 30,
+          "passed": false,
+          "not_released": [
+            19
+          ],
+          "raw_sha256": "5ec97fdf7f0baccea9622e76b0ea5b266becb3ae74e4277cfbfff2354114dd78"
+        },
+        "selection": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "fb355fdc0fdb0e9eba3ea1277af22a86328e2eccd08291eaf6d484180c226504"
+        },
+        "additional_holdout": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "de3f58b5a23af85b47cb754bdb39b20abbfc62df3ce31952fcaa74e5edfd7f05"
+        }
+      },
+      "oriented_existing_act": {
+        "reference": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "7aaf4e8a6dae8b9d5c953f90ea0b8c2113dbd0553cabe0e750f81e9a6dae0214"
+        },
+        "selection": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "a28e625aa0d12a15075d13359b5b9bac267d878475e3f38f1d5a345a45b0ba54"
+        },
+        "additional_holdout": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "3f781081828a86c7607fb72f7718d7d04ab8d9e68266b410647545d1fe5dea6c"
+        }
+      },
+      "geometry_with_learned_trajectory": {
+        "reference": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "b3d8ea523defdd1fc0391ad6f2725608c48c1fb9f7253beccbbaa38d4f7674b1"
+        },
+        "selection": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "7c841957de0888f0c86df68cb825435b78af9494cbd5692e63fe1e8c3a71728f"
+        },
+        "additional_holdout": {
+          "released": 30,
+          "scored": 30,
+          "passed": true,
+          "not_released": [],
+          "raw_sha256": "2224629d37353c96904acf3d1e7d7b5ea2fcc91bf6a2cacef3b7ec5ce8ca7047"
+        }
+      }
+    },
+    "pilot_algorithm_inputs": {
+      "original_uniform_demonstrations": 200,
+      "demo_seed": 94173,
+      "dense_calibration_seed": 672041,
+      "dense_static_observations": 1024,
+      "dense_calibration_sha256": "96e40a503488026278dcd6324e4f0da8d0f6f5ea5d746e3afe1ead261ecf4e28"
+    },
+    "depth_reconstruction_examples": {
+      "path": "outputs/grasp-transfer-20261129/geometry.json",
+      "sha256": "1cd61c388c7e4102fb0b474d5e4ae980beffb1fb43d70af0869169f64f15761b"
+    }
+  },
+  "one_command_recipe": {
+    "command": [
+      "uv",
+      "run",
+      "--group",
+      "learn",
+      "--group",
+      "sim",
+      "--group",
+      "policy",
+      "python",
+      "scripts/qualify_pick.py",
+      "--dataset",
+      "outputs/act-study-20261128/learn-uniform-pick-n200",
+      "--perception",
+      "color"
+    ],
+    "source_commit": "9f4ca0fd83e53a2e884bc152d7dd410d09d9ad24",
+    "receipt": "outputs/pick-qualification/85587e4184e14905b8788193a299140f/qualification.json",
+    "receipt_sha256": "dd4b21b58bb96664ea726fca4a859a31cfa184f12672831b50d50eaef2eb225f",
+    "pick_sha256": "0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51",
+    "place_sha256": "1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d",
+    "data_sha256": {
+      "data/chunk-000/file-000.parquet": "5b0f75e7bce4dfd3f20f18eab02d981a4efb7b5e1863f17bacc187e74647c0dd"
+    },
+    "scripted": {
+      "report": "outputs/pick-qualification/85587e4184e14905b8788193a299140f/scripted/tabletop_pick_place@v1-20261129-115354-88d7ea0fa3084e1facb23bece73d8cc7.json",
+      "report_sha256": "0ba43b6c4513ebe477a191a31157f1610a1e9f1678e45b9c2251d3a85ac787f7",
+      "commit": "9f4ca0f",
+      "task": "tabletop_pick_place@v1",
+      "schema": "eval.result/v1",
+      "complete": true,
+      "planned_total": 30,
+      "total": 30,
+      "wins": 30,
+      "release_check": {
+        "released": 30,
+        "planned_total": 30,
+        "passed": true
+      },
+      "exit_code": 0
+    },
+    "learned": {
+      "report": "outputs/pick-qualification/85587e4184e14905b8788193a299140f/learned/tabletop_pick_place@v1-20261129-115545-9feffd7f12984fe4a74254a88b3a3fff.json",
+      "report_sha256": "e39d0bd6a0bf1294ef247d22ac9436e9329a69e5cc45aa43181b4afd6f993000",
+      "commit": "9f4ca0f",
+      "task": "tabletop_pick_place@v1",
+      "schema": "eval.result/v1",
+      "complete": true,
+      "planned_total": 30,
+      "total": 30,
+      "wins": 30,
+      "release_check": {
+        "released": 30,
+        "planned_total": 30,
+        "passed": true
+      },
+      "exit_code": 0
+    }
+  },
+  "legacy_calibration_rebuild": {
+    "calibration": "outputs\\calibration\\pick-color-e6e00768df2999dbfe01b718084b47e02bc746ee3140778058340e7a9fa65a0b.json",
+    "sha256": "e6e00768df2999dbfe01b718084b47e02bc746ee3140778058340e7a9fa65a0b",
+    "available": 64,
+    "total": 64,
+    "median_l2_m": 0.0008954813501464
+  },
+  "deployment": {
+    "tag": "embodied-grasp-eval:9f4ca0fd83e5",
+    "hardware_verified": false,
+    "standing_service": {
+      "current_release": {
+        "commit": "723cc800910338b0b35d1a168ef2c6d9dd1dfb7a",
+        "image_id": "sha256:1fef0bd36f183cdf5c7d9bdd11ef707b0cc7817f5203d449e2e0090d018f41a8",
+        "activation_id": "d043-20261128T170754Z"
+      },
+      "running_console": [
+        {
+          "health": "healthy",
+          "image_id": "sha256:1fef0bd36f183cdf5c7d9bdd11ef707b0cc7817f5203d449e2e0090d018f41a8",
+          "embedded_commit": "723cc800910338b0b35d1a168ef2c6d9dd1dfb7a"
+        }
+      ]
+    }
+  }
+}

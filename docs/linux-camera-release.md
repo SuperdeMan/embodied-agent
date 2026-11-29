@@ -1,5 +1,7 @@
 # Linux 相机与松爪落盒验收
 
+本文保留 `3ae4c8c` 的位置标定输入与终态接触回归。两处失败位置后续已在 `9f4ca0f` 通过。[当前权重与六组验收](grasp-transfer.md)。
+
 2026-11-29，运行提交 `3ae4c8c`。私网 Linux 单核仿真使用原版 640×480 ColorBlob 相机。在 30 局原任务上，脚本和冻结的学习策略分别完成 30 次松爪落盒，两组的 120 个技能步骤全部成功。[验收回执、模型与逐局接触数据](../eval/linux-camera-release-20261129.json)。
 
 ## 固定配置与结果
@@ -41,8 +43,8 @@
 $task = 'eval/tasks/tabletop_pick_place_v1.yaml'
 $pick = 'outputs/policies/pick-act-residual-4f7f3c33a647e247c2132f7ca9726815a8061186e980ee271d3fe8612ca8965c.onnx'
 $place = 'outputs/policies/place-v1.onnx'
-uv run --group sim embodied sim --task $task --perception color --check-release
-uv run --group sim --group policy embodied sim --task $task --perception color --pick-policy $pick --place-policy $place --check-release
+uv run --group sim embodied sim --task $task --perception color-position --check-release
+uv run --group sim --group policy embodied sim --task $task --perception color-position --pick-policy $pick --place-policy $place --check-release
 ```
 
 从归档示教重建并验收，可运行 `scripts/qualify_pick.py`。本批 ColorBlob 单命令重新生成相同抓取权重，且脚本/双学习都通过 30 局实际释放检查。[模型来源与示教数据](learned-pick-residual.md)。
