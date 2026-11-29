@@ -38,7 +38,12 @@ def exclude_support_plane(mask: np.ndarray, depth: np.ndarray, cam: CameraModel,
     # Reject only measured coplanar pixels. Airborne and tilted targets retain their measured geometry.
     y, x = np.nonzero(mask)
     points = cam.backproject_points(x, y, depth[y, x])
-    keep = np.abs(points[:, 2] - np.median(surface[:, 2])) > tolerance
+    height = np.median(surface[:, 2])
+    deviation = np.median(np.abs(surface[:, 2] - height))
+    # 用支撑面的实测深度散布区分桌面和贴近桌面的侧面边缘。
+    # Size the rejection band from measured depth scatter so a near-table sidewall edge survives.
+    band = np.clip(4.5 * deviation, 0.001 * side, tolerance)
+    keep = np.abs(points[:, 2] - height) > band
     clean = mask.copy()
     clean[y, x] = keep
     return clean

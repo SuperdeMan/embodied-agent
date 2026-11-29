@@ -32,7 +32,7 @@ from embodied.contracts.object_state import ObjectContext, ObjectEvidence, objec
 from embodied.contracts.observation import ObjectPose
 from embodied.control.camera import CameraModel
 from embodied.control.hal import Observation, Pose
-from embodied.providers.perception import BasePerceptionProvider, Detection
+from embodied.providers.perception import BasePerceptionProvider, Detection, red_needs_compensation
 from embodied.runtime.invocation import OBSERVATION_ONLY
 
 # 仅位置的传感器用单位四元数表示未估计的朝向。 / Position-only sensors use identity for unspecified orientation.
@@ -107,14 +107,19 @@ class PerceptionPipeline:
         将深度内点反投影为表面质心并沿视线补偿。带掩码的已知立方体再拟合可见面，
         用质心估计做一致性检查。证据不足的目标保持缺席。
         """
-        prompts = [spec.prompt for spec in self.objects.values()]
-        detections = {d.label: d for d in self.provider.detect(np.asarray(rgb), prompts)}
+        prompts = {spec.prompt: spec.prompt for spec in self.objects.values()}
+        if "color:deep-red" in prompts and not red_needs_compensation(rgb):
+            # 中性且曝光充分的帧使用学习权重标定时的轮廓，保护高光边缘和接触时的输入分布。
+            # In neutral, well-exposed frames retain the calibrated silhouette, including highlights during contact.
+            prompts["color:deep-red"] = "color:red"
+        detections = {d.label: d for d in self.provider.detect(np.asarray(rgb), list(dict.fromkeys(prompts.values())))}
         out: dict[str, Pose] = {}
         for name, spec in self.objects.items():
-            det = detections.get(spec.prompt)
+            query = prompts[spec.prompt]
+            det = detections.get(query)
             if det is None:
                 continue
-            if spec.shape == "cube" and det.mask is not None:
+            if spec.shape == "cube" and det.mask is not None and query == "color:deep-red":
                 det = replace(det, mask=exclude_support_plane(det.mask, depth, cam, spec.approx_size_m))
             point = self._lift(det, depth, cam, spec, push_frac)
             if point is None:

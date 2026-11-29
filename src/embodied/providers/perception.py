@@ -89,13 +89,37 @@ def _deep_red_mask(rgb: np.ndarray) -> np.ndarray:
     # 六个量化级以上的色差抑制近黑噪声；灰面受暖光染色不足以单独形成红色核心。
     # Require six levels of chromatic signal above black noise and strong dominance to seed a red surface.
     signal = red - other >= 6
-    core = signal & (red >= 3 * other)
+    # 红通道饱和时观测比例只是下界。保留受高光影响而仍有两倍红色优势的表面。
+    # A clipped red channel gives only a lower bound on dominance. Keep highlights with a twofold red signal.
+    clipped = (red == 255) & (red >= 2 * other)
+    core = signal & ((red >= 3 * other) | clipped)
     adjacent = core.copy()
     adjacent[1:] |= core[:-1]
     adjacent[:-1] |= core[1:]
     adjacent[:, 1:] |= core[:, :-1]
     adjacent[:, :-1] |= core[:, 1:]
     return adjacent & signal & (5 * red >= 9 * other)
+
+
+def red_needs_compensation(rgb: np.ndarray) -> bool:
+    """Check exposure and color cast of the frame and exposure of the red material.
+
+    从高亮区域检查曝光和色偏，再检查局部红色材质是否落到标定亮度以下。
+    """
+    sample = np.asarray(rgb)[::4, ::4, :3]
+    # 从低至中等饱和度的背景估计照明，避免把红色目标上的高光当作白参考。
+    # Estimate illumination from low-to-moderate saturation pixels; a clipped red target is a poor white reference.
+    background = sample[sample.min(axis=-1) >= 0.40 * sample.max(axis=-1)]
+    if not len(background):
+        return True
+    level = background.max(axis=-1)
+    white = np.median(background[level >= np.percentile(level, 98)], axis=0)
+    if white.min() < 128 or white.min() < 0.85 * white.max():
+        return True
+    red = sample[..., 0].astype(np.int16)
+    other = np.maximum(sample[..., 1], sample[..., 2]).astype(np.int16)
+    strong = (red >= 3 * other) & (red - other >= 6)
+    return bool(strong.any() and np.median(red[strong]) < 64)
 
 
 class ColorBlobProvider(BasePerceptionProvider):

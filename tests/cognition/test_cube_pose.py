@@ -8,7 +8,7 @@ import numpy as np
 from embodied.cognition.cube_pose import exclude_support_plane
 from embodied.cognition.perception import ObjectSpec, PerceptionPipeline
 from embodied.control.camera import CameraModel
-from embodied.providers.perception import ColorBlobProvider
+from embodied.providers.perception import ColorBlobProvider, red_needs_compensation
 
 
 def _scene(camera, center, rotation, side=0.03):
@@ -71,6 +71,7 @@ def test_saturated_red_recovers_shadowed_cube_and_rejects_tinted_table():
     target = rgb[..., 0] > 0
     rgb[:] = (97, 55, 36)
     rgb[target] = (23, 3, 4)
+    rgb[target & (np.indices(target.shape)[1] > target.shape[1] // 2)] = (255, 96, 96)
     rgb[:4, :8] = (5, 0, 0)
     detector = ColorBlobProvider()
     detection, = detector.detect(rgb, ["color:deep-red"])
@@ -89,3 +90,13 @@ def test_support_plane_uses_observed_height_and_preserves_a_cube_face():
     np.testing.assert_array_equal(exclude_support_plane(tinted, depth, cam, 0.03), face)
     blank = np.full_like(depth, np.nan)
     np.testing.assert_array_equal(exclude_support_plane(tinted, blank, cam, 0.03), tinted)
+
+
+def test_calibrated_neutral_light_and_local_shadow_choose_different_measurements():
+    rgb = np.full((96, 96, 3), 190, dtype=np.uint8)
+    rgb[28:68, 28:68] = (255, 86, 86)
+    assert not red_needs_compensation(rgb)
+    rgb[28:68, 28:68] = (28, 4, 4)
+    assert red_needs_compensation(rgb)
+    rgb[:] = (210, 155, 102)
+    assert red_needs_compensation(rgb)
