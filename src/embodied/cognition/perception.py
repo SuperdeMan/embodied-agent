@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -197,10 +198,14 @@ class PerceivedSim:
         min_interval_s: float = 0.25,
         object_ttl_sim_s: float = 2.0,
         object_ttl_wall_s: float = 2.0,
+        prefer_last_camera: bool | None = None,
     ) -> None:
         self._sim = sim
         self._pipeline = pipeline
         self._cameras = tuple(cameras)
+        if prefer_last_camera is None:
+            prefer_last_camera = os.environ.get("MUJOCO_GL", "").lower() == "osmesa"
+        self._prefer_last_camera = prefer_last_camera and len(pipeline.objects) == 1
         self._size = (width, height)
         self._min_interval = min_interval_s
         if any(not math.isfinite(v) or v <= 0 for v in (min_interval_s, object_ttl_sim_s, object_ttl_wall_s)):
@@ -227,6 +232,20 @@ class PerceivedSim:
         # from whatever thread happens to call read() returns stale/garbage frames
         # (observed: WGL "failed to make context current", camera/image mismatch).
         self._render_thread: ThreadPoolExecutor | None = None
+        if self._cameras and callable(getattr(sim, "prepare_renderer", None)) and callable(getattr(sim, "render", None)):
+            self._render_thread = ThreadPoolExecutor(max_workers=1, thread_name_prefix="perception-render")
+            try:
+                self._render_thread.submit(self._prepare_camera).result()
+            except BaseException:
+                self.close()
+                raise
+
+    def _prepare_camera(self) -> None:
+        """Prepare both native contexts before sampling. 在采样前分别准备彩色与深度上下文。"""
+        self._sim.prepare_renderer()
+        camera = self._cameras[0]
+        self._sim.render(camera, *self._size)
+        self._sim.render_rgbd(camera, *self._size)
 
     # 感知替换边界。
     # -- the perception seam ------------------------------------------------------
@@ -293,9 +312,12 @@ class PerceivedSim:
         width, height = self._size
         calibration = {camera: asdict(self._sim.camera_model(camera, width=width, height=height))
                        for camera in self._cameras}
-        payload = json.dumps({"cameras": calibration, "order": self._cameras,
-                              "objects": {name: asdict(spec) for name, spec in self._pipeline.objects.items()},
-                              "push": CAMERA_PUSH_FRAC}, sort_keys=True, allow_nan=False)
+        config = {"cameras": calibration, "order": self._cameras,
+                  "objects": {name: asdict(spec) for name, spec in self._pipeline.objects.items()},
+                  "push": CAMERA_PUSH_FRAC}
+        if self._prefer_last_camera:
+            config["view_selection"] = "last_detection_first"
+        payload = json.dumps(config, sort_keys=True, allow_nan=False)
         ref = obs.reference
         epoch = self._fallback_epoch if ref is None else f"{ref.controller_boot_id}:{ref.control_epoch}:{ref.scene_epoch}"
         return ObjectContext(clock_id=self._clock_id, scene_epoch=epoch,
@@ -394,7 +416,12 @@ class PerceivedSim:
             wanted = set(self._pipeline.objects)
             seen: dict[str, Pose] = {}
             self.last_error = ""
-            for camera in self._cameras:
+            cameras = self._cameras
+            if self._prefer_last_camera and len(wanted) == 1:
+                last = self._evidence.get(next(iter(wanted)))
+                if last is not None:
+                    cameras = tuple(sorted(cameras, key=lambda camera: camera != last.sensor_id))
+            for camera in cameras:
                 try:
                     rgb, depth = self._render_rgbd(camera, width, height)
                     cam = self._sim.camera_model(camera, width=width, height=height)
@@ -428,10 +455,13 @@ class PerceivedSim:
                 self.last_error = type(exc).__name__
                 return {}
             self._registry.update(seen)
-            self._expire(current.t, self._clock())
+            completed = self._clock()
+            self._expire(current.t, completed)
             self._update_attachment(obs, seen)
             self._cache_t = obs.t
-            self._cache_wall = now
+            # 采集耗时不占用两次采样之间的间隔。证据仍使用原始采集时间。
+            # Pace the next sample from completion; evidence retains its original capture time.
+            self._cache_wall = completed
         return self._registry
 
     def _expire(self, sim_t: float, now: float) -> None:

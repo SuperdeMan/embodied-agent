@@ -617,11 +617,6 @@ def _wrap_perception(sim: Any, kind: str) -> Any:
     from embodied.providers.perception import build_perception_provider
 
     provider = build_perception_provider(kind, isolated=True)
-    try:
-        sim.prepare_renderer()
-    except BaseException:
-        provider.close()
-        raise
     objects = DINO_TABLETOP_OBJECTS if kind == "dino" else TABLETOP_OBJECTS
     # 重型检测器降低检测频率，缓存按仿真时间索引。
     # Heavier detectors perceive less often; the cache is keyed on sim time.

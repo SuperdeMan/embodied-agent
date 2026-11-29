@@ -90,7 +90,11 @@ class OnnxPolicy(BasePolicyProvider):
                 "onnxruntime is required for policy inference: uv sync --group policy (D014)"
             ) from e
         self.path = Path(path)
-        self.session = ort.InferenceSession(str(self.path), providers=["CPUExecutionProvider"])
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = options.inter_op_num_threads = 1
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        options.add_session_config_entry("session.inter_op.allow_spinning", "0")
+        self.session = ort.InferenceSession(str(self.path), sess_options=options, providers=["CPUExecutionProvider"])
         md = dict(self.session.get_modelmeta().custom_metadata_map)
         if md.get("embodied.schema") != POLICY_ONNX_SCHEMA:
             raise ValueError(

@@ -115,6 +115,49 @@ def test_kinematic_estimate_keeps_original_detection_deadline(scene):
     assert wrapped._attached is None
 
 
+def test_slow_sample_does_not_immediately_resample_or_refresh_its_evidence(scene):
+    _, pipeline, wrapped, clock = scene
+    captured = clock[0]
+    pipeline.hook = lambda: clock.__setitem__(0, clock[0] + 0.4)
+    first = wrapped.read().object_evidence["cube"]
+    assert first.captured_monotonic == captured and pipeline.calls == 1
+    assert wrapped.read().object_evidence["cube"] == first and pipeline.calls == 1
+    pipeline.hook = None
+    clock[0] += 0.25
+    assert wrapped.read().object_evidence["cube"].sequence > first.sequence
+
+
+def test_last_detection_selects_the_next_camera_but_reset_restores_declared_order():
+    body, pipeline = Body(), Pipeline()
+    wrapped = PerceivedSim(body, pipeline, cameras=("top", "side"), prefer_last_camera=True)
+    views, visible = [], {"side"}
+
+    def render(camera, width, height):
+        views.append(camera)
+        pipeline.visible = camera in visible
+        return body.render_rgbd(camera, width, height)
+
+    wrapped._render_rgbd = render
+    assert wrapped.read().object_evidence["cube"].sensor_id == "side"
+    assert views == ["top", "side"]
+    views.clear()
+    visible.add("top")
+    body.t += 0.4
+    assert wrapped.read().object_evidence["cube"].sensor_id == "side" and views == ["side"]
+    views.clear()
+    visible.remove("side")
+    body.t += 0.4
+    assert wrapped.read().object_evidence["cube"].sensor_id == "top" and views == ["side", "top"]
+    views.clear()
+    visible.clear()
+    visible.add("side")
+    body.t += 0.4
+    assert wrapped.read().object_evidence["cube"].sensor_id == "side" and views == ["top", "side"]
+    views.clear()
+    visible.add("top")
+    assert wrapped.reset().object_evidence["cube"].sensor_id == "top" and views == ["top"]
+
+
 @pytest.mark.parametrize("clock_kind", ["simulation", "wall"])
 def test_last_float_before_object_deadline_is_current_but_deadline_is_expired(scene, clock_kind):
     body, pipeline, wrapped, clock = scene

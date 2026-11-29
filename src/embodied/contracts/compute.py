@@ -6,6 +6,7 @@ import base64
 import json
 import math
 import struct
+import zlib
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -87,14 +88,24 @@ def encode_array(value) -> dict:
     if name.startswith("float") and not np.isfinite(array).all():
         raise ValueError("nonfinite compute array")
     array = np.ascontiguousarray(array, dtype=array.dtype.newbyteorder("<"))
-    return {"dtype": name, "shape": list(array.shape), "data": base64.b64encode(array.tobytes()).decode("ascii")}
+    raw = array.tobytes()
+    fields = {"dtype": name, "shape": list(array.shape)}
+    if len(raw) >= 64 * 1024:
+        compressed = zlib.compress(raw, level=1)
+        if len(compressed) < len(raw):
+            raw = compressed
+            fields["encoding"] = "zlib"
+    return {**fields, "data": base64.b64encode(raw).decode("ascii")}
 
 
 def decode_array(value, *, dtype=None, shape=None):
     import numpy as np
 
-    if not isinstance(value, dict) or set(value) != {"dtype", "shape", "data"}:
+    if not isinstance(value, dict) or value.keys() - {"encoding"} != {"dtype", "shape", "data"}:
         raise ValueError("invalid compute array fields")
+    encoding = value.get("encoding", "")
+    if encoding not in ("", "zlib"):
+        raise ValueError("invalid compute array encoding")
     name, dims, data = value["dtype"], value["shape"], value["data"]
     if name not in {"uint8", "float32", "float64", "bool"} or dtype is not None and name != dtype:
         raise ValueError("compute dtype mismatch")
@@ -107,7 +118,15 @@ def decode_array(value, *, dtype=None, shape=None):
     if size > MAX_ARRAY_BYTES or not isinstance(data, str) or len(data) > (MAX_ARRAY_BYTES + 2) // 3 * 4:
         raise ValueError("compute array too large")
     raw = base64.b64decode(data, validate=True)
-    if len(raw) != size or name == "bool" and any(byte > 1 for byte in raw):
+    if encoding == "zlib":
+        decoder = zlib.decompressobj()
+        try:
+            raw = decoder.decompress(raw, size + 1)
+        except zlib.error as exc:
+            raise ValueError("invalid compressed compute array") from exc
+        if not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+            raise ValueError("invalid compressed compute array length")
+    if len(raw) != size or name == "bool" and np.frombuffer(raw, dtype=np.uint8).max(initial=0) > 1:
         raise ValueError("compute byte count or boolean mismatch")
     array = np.frombuffer(raw, dtype=dt).reshape(dims).copy()
     if name.startswith("float") and not np.isfinite(array).all():

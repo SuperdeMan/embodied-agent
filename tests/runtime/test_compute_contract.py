@@ -27,6 +27,26 @@ def test_array_roundtrip_is_owned_and_finite(dtype):
     assert decoded.flags.owndata
 
 
+def test_camera_payload_roundtrips_exactly_with_or_without_compression():
+    depth = np.linspace(0.1, 2.0, 640, dtype=np.float32)[None, :].repeat(480, axis=0)
+    compressed = encode_array(depth)
+    assert compressed["encoding"] == "zlib"
+    restored = decode_array(compressed, dtype="float32", shape=(480, 640))
+    assert restored.tobytes() == depth.tobytes() and restored.flags.owndata
+    legacy = {"dtype": "float32", "shape": [480, 640], "data": base64.b64encode(depth.tobytes()).decode()}
+    np.testing.assert_array_equal(decode_array(legacy), restored)
+
+
+def test_compressed_array_rejects_truncation_trailing_bytes_and_wrong_declared_size():
+    value = encode_array(np.zeros((256, 256), dtype=np.uint8))
+    data = base64.b64decode(value["data"])
+    for invalid in (data[:-1], data + b"x"):
+        with pytest.raises(ValueError):
+            decode_array({**value, "data": base64.b64encode(invalid).decode()})
+    with pytest.raises(ValueError):
+        decode_array({**value, "shape": [1]})
+
+
 @pytest.mark.parametrize("change", [
     {"dtype": "object"}, {"shape": [True]}, {"shape": [-1]}, {"shape": [4097]}, {"shape": []},
     {"shape": [4096, 4096, 4096]}, {"data": "garbage"}, {"data": ""}, {"extra": "forbidden"},

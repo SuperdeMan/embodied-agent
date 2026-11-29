@@ -11,10 +11,13 @@ message ComputeEnvelope {
   string payload_json = 5;
 }
 
-// 数组数据是 base64 编码的连续小端数值；字节数必须与 dtype/shape 一致。
-// Array bytes are base64-encoded contiguous little-endian values; byte count must match dtype and shape.
+// 数组解码后是连续小端数值，字节数必须与 dtype/shape 一致。
+// Decoded arrays are contiguous little-endian values; their byte count must match dtype and shape.
 message ComputeArray {
   string dtype = 1;
   repeated uint32 shape = 2;
   bytes data = 3;
+  // 省略时 data 是原始字节；zlib 表示单个有界的无损数据流。
+  // Omission means raw bytes; zlib denotes one bounded lossless stream.
+  string encoding = 4;
 }

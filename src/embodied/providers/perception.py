@@ -63,8 +63,8 @@ def rgb_to_hsv(rgb: np.ndarray) -> np.ndarray:
     """
     arr = rgb.astype(np.float32) / 255.0
     r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
-    maxc = arr.max(axis=-1)
-    minc = arr.min(axis=-1)
+    maxc = np.maximum(np.maximum(r, g), b)
+    minc = np.minimum(np.minimum(r, g), b)
     v = maxc
     delta = maxc - minc
     s = np.where(maxc > 0, delta / np.maximum(maxc, 1e-12), 0.0)
