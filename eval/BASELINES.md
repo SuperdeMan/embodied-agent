@@ -132,3 +132,48 @@
 | 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / dim_rig | 0/30 | 实测 | Linux 1 CPU 暗中性光、挡架，抓稳 0/30，新观测缺测 43/74。首次执行。[回执](visual-generalization-20261129.json)。 |
 | 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / warm_clear | 21/30 | 实测 | Linux 1 CPU 暖色斜光、净场，抓稳 23/30，新观测缺测 21/263。首次执行。[回执](visual-generalization-20261129.json)。 |
 | 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / warm_rig | 11/30 | 实测 | Linux 1 CPU 暖色斜光、挡架，抓稳 12/30，新观测缺测 38/172。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / reference_clear | 29/30 | 实测 | D054 Windows，抓稳 29/30，缺测 0/332，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / reference_clear | 29/30 | 实测 | D054 Windows，抓稳 29/30，缺测 0/332，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / reference_rig | 22/30 | 实测 | D054 Windows，抓稳 22/30，缺测 24/268，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / reference_rig | 22/30 | 实测 | D054 Windows，抓稳 22/30，缺测 24/268，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / dim_clear | 0/30 | 实测 | D054 Windows，抓稳 0/30，缺测 49/84，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / dim_clear | 30/30 | 实测 | D054 Windows，抓稳 30/30，缺测 0/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / dim_rig | 0/30 | 实测 | D054 Windows，抓稳 0/30，缺测 49/84，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / dim_rig | 22/30 | 实测 | D054 Windows，抓稳 22/30，缺测 24/268，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / warm_clear | 21/30 | 实测 | D054 Windows，抓稳 22/30，缺测 22/258，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / warm_clear | 30/30 | 实测 | D054 Windows，抓稳 30/30，缺测 0/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / warm_rig | 12/30 | 实测 | D054 Windows，抓稳 15/30，缺测 40/186，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / warm_rig | 22/30 | 实测 | D054 Windows，抓稳 22/30，缺测 22/268，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_transfer@v2 / low_clear | 0/30 | 实测 | D054 Windows，抓稳 0/30，缺测 36/47，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_transfer@v2 / low_clear | 30/30 | 实测 | D054 Windows，抓稳 30/30，缺测 0/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_transfer@v2 / low_shifted | 0/30 | 实测 | D054 Windows，抓稳 0/30，缺测 34/42，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_transfer@v2 / low_shifted | 29/30 | 实测 | D054 Windows，抓稳 30/30，缺测 18/326，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_transfer@v2 / amber_clear | 0/30 | 实测 | D054 Windows，抓稳 0/30，缺测 30/30，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_transfer@v2 / amber_clear | 30/30 | 实测 | D054 Windows，抓稳 30/30，缺测 0/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_transfer@v2 / amber_shifted | 0/30 | 实测 | D054 Windows，抓稳 0/30，缺测 30/30，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_transfer@v2 / amber_shifted | 30/30 | 实测 | D054 Windows，抓稳 30/30，缺测 17/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / reference_clear | 28/30 | 实测 | D054 Linux 1 CPU，抓稳 28/30，缺测 0/321，完成 29/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / reference_clear | 29/30 | 实测 | D054 Linux 1 CPU，抓稳 29/30，缺测 0/332，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / reference_rig | 22/30 | 实测 | D054 Linux 1 CPU，抓稳 22/30，缺测 22/268，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / reference_rig | 21/30 | 实测 | D054 Linux 1 CPU，抓稳 22/30，缺测 22/265，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / dim_clear | 0/30 | 实测 | D054 Linux 1 CPU，抓稳 0/30，缺测 49/84，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / dim_clear | 30/30 | 实测 | D054 Linux 1 CPU，抓稳 30/30，缺测 0/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / dim_rig | 0/30 | 实测 | D054 Linux 1 CPU，抓稳 0/30，缺测 48/83，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / dim_rig | 22/30 | 实测 | D054 Linux 1 CPU，抓稳 22/30，缺测 22/268，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / warm_clear | 20/30 | 实测 | D054 Linux 1 CPU，抓稳 22/30，缺测 18/255，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / warm_clear | 30/30 | 实测 | D054 Linux 1 CPU，抓稳 30/30，缺测 0/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / warm_rig | 11/30 | 实测 | D054 Linux 1 CPU，抓稳 13/30，缺测 40/180，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_generalization@v1 / warm_rig | 21/30 | 实测 | D054 Linux 1 CPU，抓稳 22/30，缺测 22/265，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_transfer@v2 / low_clear | 0/30 | 实测 | D054 Linux 1 CPU，抓稳 0/30，缺测 36/47，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_transfer@v2 / low_clear | 30/30 | 实测 | D054 Linux 1 CPU，抓稳 30/30，缺测 0/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_transfer@v2 / low_shifted | 0/30 | 实测 | D054 Linux 1 CPU，抓稳 0/30，缺测 34/42，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_transfer@v2 / low_shifted | 29/30 | 实测 | D054 Linux 1 CPU，抓稳 29/30，缺测 18/326，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_transfer@v2 / amber_clear | 0/30 | 实测 | D054 Linux 1 CPU，抓稳 0/30，缺测 30/30，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_transfer@v2 / amber_clear | 30/30 | 实测 | D054 Linux 1 CPU，抓稳 30/30，缺测 0/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_transfer@v2 / amber_shifted | 0/30 | 实测 | D054 Linux 1 CPU，抓稳 0/30，缺测 30/30，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_visual_transfer@v2 / amber_shifted | 30/30 | 实测 | D054 Linux 1 CPU，抓稳 30/30，缺测 17/330，完成 30/30。[配对回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_pick_place@v1 | 30/30 | PASS | D054 Windows 原版色块感知双学习，独立松爪落盒复核。[回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_pick_place@v1 | 30/30 | PASS | D054 Windows 原版默认真值感知脚本，独立松爪落盒复核。[回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_pick_place@v1 | 30/30 | PASS | D054 单核 Linux 原版色块感知双学习，独立松爪落盒复核。[回执](visual-transfer-d054.json) |
+| 2026-11-30 | f448dd2 | tabletop_pick_place@v1 | 30/30 | PASS | D054 单核 Linux 原版默认真值感知脚本，独立松爪落盒复核。[回执](visual-transfer-d054.json) |
+| 2026-11-30 | 6238cd4 | tabletop_visual_generalization@v1 / reference_clear | 29/30 | 串行复查 | D054 单核 Linux 另行复查整组，首次落盒 28/30 单列保留。[回执](visual-transfer-d054.json) |

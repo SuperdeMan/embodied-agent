@@ -1,5 +1,8 @@
 # 云端仿真控制台
 
+D054 的修复前后镜像分别为 `embodied-visual-transfer:6238cd439977` 和 `embodied-visual-transfer:f448dd27f7aa`。私网真实单核配额运行全部工况，保存首次执行、中断与串行复查。[镜像身份与成对结果](visual-transfer.md)
+
+
 D053 在私网隔离镜像 `embodied-visual-study:0de35a7c1ad7` 中按 1 CPU 配额发起六种视觉工况的 180 局验证，177 局取得终态。[镜像、限额与泛化结果](visual-generalization.md)。
 
 

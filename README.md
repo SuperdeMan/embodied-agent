@@ -97,6 +97,8 @@ uv run --group sim embodied sim --task eval/tasks/tabletop_pick_place_v1.yaml \
 
 2026-11-29，D052 的原版、比较集、保留集均为 30/30 实际落盒。D053 固定同一对学习权重，在两个平台各发起 180 局独立泛化验证。新种子原光净场实际落盒 Windows/Linux 为 29/30、29/30，暗中性光净场为 0/30、0/30。[泛化结果与失败局](docs/visual-generalization.md) · [原回归证据](docs/grasp-transfer.md)。
 
+D054 固定 D052 的两份学习权重，修复暗光缺测和暖光桌面误收。候选 `f448dd2` 的独立四组实际落盒 Windows 119/120、单核 Linux 119/120。[逐组指标与失败局](docs/visual-transfer.md)
+
 ## 快速开始
 
 需要 Python 3.11+ 与 [uv](https://docs.astral.sh/uv/)。

@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**当前进度（2026-11-29）**。P1 仿真与跨主机单步恢复已验收。D052 的三组回归双学习均为 30/30。D053 在 `0de35a7` 使用相同权重复测独立种子、照明与遮挡，原光净场 Windows/Linux 为 29/30、29/30，暗中性光净场为 0/30、0/30。分工况指标与失败定位见 `docs/visual-generalization.md`，现场门禁见 `docs/roadmap.md`。
+**当前进度（2026-11-30）**。P1 仿真与跨主机单步恢复已验收。D054 固定 D052 的两份学习权重，修复暗光缺测和暖光桌面误收。候选 `f448dd2` 的独立四组实际落盒 Windows 119/120、单核 Linux 119/120。 D053 六组回归、独立验收及残余失败见 `docs/visual-transfer.md`，现场门禁见 `docs/roadmap.md`。
 
 本地开发组：`uv sync --group sim --group rpc --group learn --group policy --group perceive`。抓取/策略与动作写路径变更须复测原任务；权重、数据和录制不进 Git。D018、D027 和 D041 的账本变更及常驻迁移已有各批次授权和回执。后续敏感改动按当前范围确认。
 
