@@ -20,13 +20,13 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Literal
 from uuid import uuid4
 
 import numpy as np
 
-from embodied.cognition.cube_pose import masked_cube_pose
+from embodied.cognition.cube_pose import exclude_support_plane, masked_cube_pose
 from embodied.cognition.world_state import DETACH_ABOVE_OPENING, GRASP_HOLD_RADIUS
 from embodied.contracts.object_state import ObjectContext, ObjectEvidence, object_available
 from embodied.contracts.observation import ObjectPose
@@ -80,8 +80,10 @@ class ObjectSpec:
 # 首版桌面场景知识暂存于此，后续由场景 manifest 驱动。
 # Scene knowledge for the tabletop world. Scene-manifest driven later; v1 keeps it here.
 TABLETOP_OBJECTS: dict[str, ObjectSpec] = {
-    "obj_cube": ObjectSpec(prompt="color:red", approx_size_m=0.03, shape="cube"),
+    "obj_cube": ObjectSpec(prompt="color:deep-red", approx_size_m=0.03, shape="cube"),
 }
+
+POSITION_TABLETOP_OBJECTS = {"obj_cube": ObjectSpec(prompt="color:red")}
 
 DINO_TABLETOP_OBJECTS: dict[str, ObjectSpec] = {
     "obj_cube": ObjectSpec(prompt="a small red cube", approx_size_m=0.03),
@@ -112,6 +114,8 @@ class PerceptionPipeline:
             det = detections.get(spec.prompt)
             if det is None:
                 continue
+            if spec.shape == "cube" and det.mask is not None:
+                det = replace(det, mask=exclude_support_plane(det.mask, depth, cam, spec.approx_size_m))
             point = self._lift(det, depth, cam, spec, push_frac)
             if point is None:
                 continue

@@ -609,10 +609,9 @@ def _wrap_perception(sim: Any, kind: str) -> Any:
     """
     if kind in ("", "off"):
         return sim
-    from dataclasses import replace
-
     from embodied.cognition.perception import (
         DINO_TABLETOP_OBJECTS,
+        POSITION_TABLETOP_OBJECTS,
         TABLETOP_OBJECTS,
         PerceivedSim,
         PerceptionPipeline,
@@ -622,7 +621,7 @@ def _wrap_perception(sim: Any, kind: str) -> Any:
     provider = build_perception_provider("color" if kind == "color-position" else kind, isolated=True)
     objects = DINO_TABLETOP_OBJECTS if kind == "dino" else TABLETOP_OBJECTS
     if kind == "color-position":
-        objects = {name: replace(spec, shape=None) for name, spec in objects.items()}
+        objects = POSITION_TABLETOP_OBJECTS
     # 重型检测器降低检测频率，缓存按仿真时间索引。
     # Heavier detectors perceive less often; the cache is keyed on sim time.
     interval = 1.0 if kind == "dino" else 0.25

@@ -79,31 +79,48 @@ def rgb_to_hsv(rgb: np.ndarray) -> np.ndarray:
     return np.stack([h, s, v], axis=-1)
 
 
-class ColorBlobProvider(BasePerceptionProvider):
-    """Largest blob per color prompt. Prompts look like ``color:red``.
+def _deep_red_mask(rgb: np.ndarray) -> np.ndarray:
+    """Use red channel dominance for a saturated material under varying exposure.
 
-    One detection per prompt (this scene has one object per color); the "blob" is
-    simply every pixel passing the HSV gate — connected-component analysis would
-    need scipy and buys nothing on a clean tabletop.
-
-
-    每个颜色提示返回一个色块；干净桌面直接使用所有通过 HSV 门的像素，不增加连通域依赖。
+    利用饱和红色材质的通道比例适应曝光变化，在高纯度像素旁保留混色的边缘。
     """
+    red = rgb[..., 0].astype(np.int16)
+    other = np.maximum(rgb[..., 1], rgb[..., 2]).astype(np.int16)
+    # 六个量化级以上的色差抑制近黑噪声；灰面受暖光染色不足以单独形成红色核心。
+    # Require six levels of chromatic signal above black noise and strong dominance to seed a red surface.
+    signal = red - other >= 6
+    core = signal & (red >= 3 * other)
+    adjacent = core.copy()
+    adjacent[1:] |= core[:-1]
+    adjacent[:-1] |= core[1:]
+    adjacent[:, 1:] |= core[:, :-1]
+    adjacent[:, :-1] |= core[:, 1:]
+    return adjacent & signal & (5 * red >= 9 * other)
+
+
+class ColorBlobProvider(BasePerceptionProvider):
+    """One mask per queried color or saturated red material. 每种指定颜色或饱和红色材质输出一个掩码。"""
 
     def __init__(self, min_pixels: int = 20) -> None:
         self.min_pixels = min_pixels
 
     def detect(self, rgb: np.ndarray, prompts: list[str]) -> list[Detection]:
-        hsv = rgb_to_hsv(np.asarray(rgb))
+        rgb = np.asarray(rgb)
+        hsv = None
         out: list[Detection] = []
         for prompt in prompts:
             color = prompt.split(":", 1)[1] if prompt.startswith("color:") else prompt
-            if color not in _COLOR_RANGES:
+            if color == "deep-red":
+                mask = _deep_red_mask(rgb)
+            elif color in _COLOR_RANGES:
+                if hsv is None:
+                    hsv = rgb_to_hsv(rgb)
+                (h_lo, h_hi), s_min, v_min = _COLOR_RANGES[color]
+                h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+                hue_ok = (h >= h_lo) | (h <= h_hi) if h_lo > h_hi else (h >= h_lo) & (h <= h_hi)
+                mask = hue_ok & (s >= s_min) & (v >= v_min)
+            else:
                 continue
-            (h_lo, h_hi), s_min, v_min = _COLOR_RANGES[color]
-            h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-            hue_ok = (h >= h_lo) | (h <= h_hi) if h_lo > h_hi else (h >= h_lo) & (h <= h_hi)
-            mask = hue_ok & (s >= s_min) & (v >= v_min)
             n = int(mask.sum())
             if n < self.min_pixels:
                 continue

@@ -5,12 +5,43 @@
 
 from __future__ import annotations
 
+import math
 from itertools import permutations
 
 import numpy as np
 
 from embodied.control.camera import CameraModel
 from embodied.control.hal import Pose
+
+
+def exclude_support_plane(mask: np.ndarray, depth: np.ndarray, cam: CameraModel, side: float) -> np.ndarray:
+    """Remove mask pixels coplanar with a broad measured horizontal surface.
+
+    由掩码外的稀疏深度测量宽阔水平支撑面，排除落在该面上的掩码像素。
+    """
+    if not math.isfinite(side) or side <= 0 or mask.shape != depth.shape:
+        return mask
+    rows, cols = np.mgrid[8:depth.shape[0]:16, 8:depth.shape[1]:16]
+    samples = depth[rows, cols]
+    valid = ~mask[rows, cols] & np.isfinite(samples) & (samples > 0)
+    minimum = max(12, math.ceil(samples.size * 0.12))
+    if np.count_nonzero(valid) < minimum:
+        return mask
+    points = cam.backproject_points(cols[valid], rows[valid], samples[valid])
+    tolerance = side * 0.02
+    height_bins, counts = np.unique(np.rint(points[:, 2] / tolerance), return_counts=True)
+    peak = height_bins[np.argmax(counts)] * tolerance
+    surface = points[np.abs(points[:, 2] - peak) <= tolerance]
+    if len(surface) < minimum or np.min(np.ptp(surface[:, :2], axis=0)) < 4 * side:
+        return mask
+    # 只剔除实测共面点。悬空、倾斜物体的坐标及姿态仍由其可见像素给出。
+    # Reject only measured coplanar pixels. Airborne and tilted targets retain their measured geometry.
+    y, x = np.nonzero(mask)
+    points = cam.backproject_points(x, y, depth[y, x])
+    keep = np.abs(points[:, 2] - np.median(surface[:, 2])) > tolerance
+    clean = mask.copy()
+    clean[y, x] = keep
+    return clean
 
 
 def _visible_planes(points, normals, expected_pixels, side):

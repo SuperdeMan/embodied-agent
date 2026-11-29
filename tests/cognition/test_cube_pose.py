@@ -5,6 +5,7 @@
 
 import numpy as np
 
+from embodied.cognition.cube_pose import exclude_support_plane
 from embodied.cognition.perception import ObjectSpec, PerceptionPipeline
 from embodied.control.camera import CameraModel
 from embodied.providers.perception import ColorBlobProvider
@@ -62,3 +63,29 @@ def test_single_face_requires_a_full_footprint():
     assert cube.locate(rgb, depth, cam) == {}
     centroid = PerceptionPipeline(ColorBlobProvider(), {"target": ObjectSpec("color:red")})
     assert centroid.locate(rgb, depth, cam)["target"].pos[0] > 0.005
+
+
+def test_saturated_red_recovers_shadowed_cube_and_rejects_tinted_table():
+    xyz = np.array([0.04, -0.12, 0.045])
+    rgb, depth, cam = _scene(xyz + (0.12, -0.13, 0.11), xyz, np.eye(3))
+    target = rgb[..., 0] > 0
+    rgb[:] = (97, 55, 36)
+    rgb[target] = (23, 3, 4)
+    rgb[:4, :8] = (5, 0, 0)
+    detector = ColorBlobProvider()
+    detection, = detector.detect(rgb, ["color:deep-red"])
+    np.testing.assert_array_equal(detection.mask, target)
+    cube = PerceptionPipeline(detector, {"target": ObjectSpec("color:deep-red", shape="cube")})
+    np.testing.assert_allclose(cube.locate(rgb, depth, cam)["target"].pos, xyz, atol=0.0005)
+
+
+def test_support_plane_uses_observed_height_and_preserves_a_cube_face():
+    xyz = np.array([0.0, 0.0, 0.145])
+    rgb, depth, cam = _scene(xyz + (0, 0, 0.30), xyz, np.eye(3))
+    face = rgb[..., 0] > 0
+    depth[~face] = 0.315
+    tinted = face.copy()
+    tinted[62:79, 35:65] = True
+    np.testing.assert_array_equal(exclude_support_plane(tinted, depth, cam, 0.03), face)
+    blank = np.full_like(depth, np.nan)
+    np.testing.assert_array_equal(exclude_support_plane(tinted, blank, cam, 0.03), tinted)
