@@ -19,7 +19,8 @@ from embodied.contracts.object_state import object_available
 
 
 def collect_pairs(seed: int, scenes: int) -> dict:
-    sim = _wrap_perception(_build_sim(seed, in_process=False), "color")
+    # 此标定格式只描述质心和单位四元数。 / This calibration format describes centroids and identity quaternions.
+    sim = _wrap_perception(_build_sim(seed, in_process=False), "color-position")
     samples = []
     try:
         asset_digest = sim.stop_controller.profile.asset_digest

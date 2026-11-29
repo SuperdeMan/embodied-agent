@@ -68,7 +68,7 @@ def matched_reference(task: EvalTask, scripted: dict, learned: dict) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, required=True, help="local LeRobot v3 pick-only demonstration dataset")
-    parser.add_argument("--perception", choices=("truth", "color"), required=True)
+    parser.add_argument("--perception", choices=("truth", "color", "color-position"), required=True)
     args = parser.parse_args()
     dataset = args.dataset.resolve(strict=True)
     reference = json.loads((ROOT / "eval/upgrade-20261030.json").read_bytes())
@@ -85,13 +85,13 @@ def main() -> int:
     directory = ROOT / "outputs/pick-qualification" / uuid4().hex
     directory.mkdir(parents=True)
     print(f"Reports: {directory}", flush=True)
-    calibration = build_json("calibrate_pick_observation.py") if args.perception == "color" else None
+    calibration = build_json("calibrate_pick_observation.py") if args.perception == "color-position" else None
     options = ["--color-calibration", calibration["calibration"]] if calibration else []
     model = build_json("fit_pick_residual.py", "--dataset", str(dataset), *options)
     pick = ROOT / model["artifact"]
     if digest(pick) != model["onnx_sha256"]:
         raise ValueError("fitted artifact checksum differs from its manifest")
-    sensor = "color" if calibration else "off"
+    sensor = "off" if args.perception == "truth" else args.perception
     control = evaluate(directory / "scripted", sensor)
     candidate = evaluate(directory / "learned", sensor, "--pick-policy", str(pick), "--place-policy", str(ROOT / PLACE))
     passed = (matched_reference(task, control, candidate) and digest(task_path) == task_digest

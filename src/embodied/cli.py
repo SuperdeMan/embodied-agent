@@ -49,8 +49,8 @@ def main(argv: list[str] | None = None) -> int:
                      help="serve skill.manip.pick from this learned policy (same manifest, needs --group policy)")
     sim.add_argument("--place-policy", default="", metavar="ONNX",
                      help="serve skill.manip.place from this learned policy")
-    sim.add_argument("--perception", choices=["off", "color", "dino"], default="off",
-                     help="agent sees objects through perception instead of sim ground truth (judge stays truth, D015)")
+    sim.add_argument("--perception", choices=["off", "color", "color-position", "dino"], default="off",
+                     help="color fits masked cube faces; color-position uses the legacy centroid; the judge uses sim truth")
     sim.add_argument("--in-process-sim", action="store_true",
                      help="run MuJoCo physics in-process instead of an isolated physical control worker (reference mode)")
 
@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--mock", action="store_true", help="serve mock skills instead of the sim (no mujoco)")
     sc.add_argument("--in-process-sim", action="store_true",
                     help="run MuJoCo physics in-process instead of an isolated physical control worker (reference mode)")
-    sc.add_argument("--perception", choices=["off", "color", "dino"], default="off",
+    sc.add_argument("--perception", choices=["off", "color", "color-position", "dino"], default="off",
                     help="serve perceived object poses with cross-host freshness metadata instead of sim ground truth (D036)")
     sc.add_argument("--ledger", default="outputs/runtime/operations.sqlite3")
     _add_rpc_tls(sc, server=True)
@@ -609,6 +609,8 @@ def _wrap_perception(sim: Any, kind: str) -> Any:
     """
     if kind in ("", "off"):
         return sim
+    from dataclasses import replace
+
     from embodied.cognition.perception import (
         DINO_TABLETOP_OBJECTS,
         TABLETOP_OBJECTS,
@@ -617,8 +619,10 @@ def _wrap_perception(sim: Any, kind: str) -> Any:
     )
     from embodied.providers.perception import build_perception_provider
 
-    provider = build_perception_provider(kind, isolated=True)
+    provider = build_perception_provider("color" if kind == "color-position" else kind, isolated=True)
     objects = DINO_TABLETOP_OBJECTS if kind == "dino" else TABLETOP_OBJECTS
+    if kind == "color-position":
+        objects = {name: replace(spec, shape=None) for name, spec in objects.items()}
     # 重型检测器降低检测频率，缓存按仿真时间索引。
     # Heavier detectors perceive less often; the cache is keyed on sim time.
     interval = 1.0 if kind == "dino" else 0.25

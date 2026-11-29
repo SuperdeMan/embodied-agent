@@ -21,11 +21,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 import numpy as np
 
+from embodied.cognition.cube_pose import masked_cube_pose
 from embodied.cognition.world_state import DETACH_ABOVE_OPENING, GRASP_HOLD_RADIUS
 from embodied.contracts.object_state import ObjectContext, ObjectEvidence, object_available
 from embodied.contracts.observation import ObjectPose
@@ -34,8 +35,8 @@ from embodied.control.hal import Observation, Pose
 from embodied.providers.perception import BasePerceptionProvider, Detection
 from embodied.runtime.invocation import OBSERVATION_ONLY
 
-# 首版单视角不估计物体朝向。
-_IDENTITY_QUAT = (1.0, 0.0, 0.0, 0.0)  # v1: single view -> no orientation estimate
+# 仅位置的传感器用单位四元数表示未估计的朝向。 / Position-only sensors use identity for unspecified orientation.
+_IDENTITY_QUAT = (1.0, 0.0, 0.0, 0.0)
 
 # 附着阈值使用归一化夹爪开度；阈值位于抓取零开度和释放 0.8 之间，接近时 0.6 不会被误判为持物。
 # Kinematic-attachment belief thresholds (against normalized gripper opening).
@@ -73,12 +74,13 @@ class ObjectSpec:
     prompt: str  # provider query ("color:red" / "a small red cube")
     # 深度命中可见表面，向内补偿半个尺寸。
     approx_size_m: float = 0.03  # depth hits the visible surface; push half a size deeper
+    shape: Literal["cube"] | None = None
 
 
 # 首版桌面场景知识暂存于此，后续由场景 manifest 驱动。
 # Scene knowledge for the tabletop world. Scene-manifest driven later; v1 keeps it here.
 TABLETOP_OBJECTS: dict[str, ObjectSpec] = {
-    "obj_cube": ObjectSpec(prompt="color:red", approx_size_m=0.03),
+    "obj_cube": ObjectSpec(prompt="color:red", approx_size_m=0.03, shape="cube"),
 }
 
 DINO_TABLETOP_OBJECTS: dict[str, ObjectSpec] = {
@@ -113,7 +115,13 @@ class PerceptionPipeline:
             if det is None:
                 continue
             point = self._lift(det, depth, cam, spec, push_frac)
-            if point is not None:
+            if point is None:
+                continue
+            if spec.shape == "cube" and det.mask is not None:
+                pose = masked_cube_pose(det.mask, depth, cam, spec.approx_size_m, point)
+                if pose is not None:
+                    out[name] = pose
+            else:
                 out[name] = Pose(pos=(float(point[0]), float(point[1]), float(point[2])), quat=_IDENTITY_QUAT)
         return out
 
@@ -305,7 +313,8 @@ class PerceivedSim:
         calibration = {camera: asdict(self._sim.camera_model(camera, width=width, height=height))
                        for camera in self._cameras}
         config = {"cameras": calibration, "order": self._cameras,
-                  "objects": {name: asdict(spec) for name, spec in self._pipeline.objects.items()},
+                  "objects": {name: {k: v for k, v in asdict(spec).items() if v is not None}
+                              for name, spec in self._pipeline.objects.items()},
                   "push": CAMERA_PUSH_FRAC}
         if self._prefer_last_camera:
             config["view_selection"] = "last_detection_first"
