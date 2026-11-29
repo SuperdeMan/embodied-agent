@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**当前进度（2026-11-29）**。P1 仿真与跨主机单步恢复已验收。Windows 上 M2 双学习抓放在原任务的真值与 ColorBlob 两种配置各 30/30，Linux 单核的真值原任务和保留集各 30/30。Linux 相机闭环和 P2 现场设备仍待验收。证据见 `docs/learned-pick-residual.md`。优先级见 `docs/roadmap.md`，各批次退出条件见 `docs/platform-upgrade.md`。脚本、感知、策略与部署证据按提交和运行配置分别记录。
+**当前进度（2026-11-29）**。P1 仿真与跨主机单步恢复已验收。`3ae4c8c` 在 Linux 单核及 Windows 的原版 ColorBlob 任务上，脚本和双学习均实现 30/30 松爪落盒。参考检查仍有七项现场门禁。相机、额外种子与终态接触证据见 `docs/linux-camera-release.md`，优先级见 `docs/roadmap.md`。
 
 本地开发组：`uv sync --group sim --group rpc --group learn --group policy --group perceive`。抓取/策略与动作写路径变更须复测原任务；权重、数据和录制不进 Git。D018、D027 和 D041 的账本变更及常驻迁移已有各批次授权和回执。后续敏感改动按当前范围确认。
 

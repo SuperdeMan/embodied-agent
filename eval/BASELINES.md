@@ -101,3 +101,13 @@
 | 2026-11-29 | 11e4009 | tabletop_pick_place@v1 | 30/30 | PASS | D049，Windows 双学习真值。[对象截止点回归](object-deadline-20261129.json)。 |
 | 2026-11-29 | 11e4009 | tabletop_pick_place@v1 | 30/30 | PASS | D049，Windows 双学习 ColorBlob。[对象截止点回归](object-deadline-20261129.json)。 |
 | 2026-11-29 | 11e4009 | tabletop_pick_place@v1 | 30/30 | PASS | D049，Linux 单核隔离候选，脚本真值。[容器回执](object-deadline-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place@v1 | 30/30 | PASS | Linux 单核 脚本 ColorBlob。位置分见结果列，实际释放为 30/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place@v1 | 30/30 | PASS | Linux 单核 双学习 ColorBlob。位置分见结果列，实际释放为 30/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place_validation_13_17_23@v1 | 29/30 | FAIL* | Linux 单核 双学习 ColorBlob 比较集。位置分见结果列，实际释放为 29/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place_reserve_31_37_41@v1 | 30/30 | PASS | Linux 单核 双学习 ColorBlob 保留集。位置分见结果列，实际释放为 30/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place@v1 | 30/30 | PASS | Windows 脚本真值。位置分见结果列，实际释放为 30/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place@v1 | 30/30 | PASS | Windows 脚本 ColorBlob。位置分见结果列，实际释放为 30/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place@v1 | 30/30 | PASS | Windows 双学习 ColorBlob。位置分见结果列，实际释放为 30/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place@v1 | 30/30 | PASS | Windows 双学习真值。位置分见结果列，实际释放为 30/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place_validation_13_17_23@v1 | 29/30 | FAIL* | Windows 双学习 ColorBlob 比较集。位置分见结果列，实际释放为 29/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |
+| 2026-11-29 | 3ae4c8c | tabletop_pick_place_reserve_31_37_41@v1 | 29/30 | FAIL* | Windows 双学习 ColorBlob 保留集。位置分见结果列，实际释放为 29/30。严格验收要求每局两个技能步骤成功且实际落盒。[回执](linux-camera-release-20261129.json)。 |

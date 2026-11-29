@@ -1,8 +1,8 @@
 # ACT 学习抓放验收
 
-2026-11-29，代码 `8618b8a`。在原版桌面任务上，Windows 的两种输入配置都完成了 30/30，追平同配置脚本。两个模型分别绑定观察来源，并与同一学习放置模型搭配。Linux 的仿真真值配置通过，相机配置未通过。[逐局结果、模型摘要和机器验收](../eval/learned-pick-residual-20261129.json)。
+**2026-11-29 更新。** `3ae4c8c` 的 Linux 单核与 Windows 原版相机任务已完成实际松爪落盒。本文保留 `8618b8a` 及 `a8eee34` 的模型构建与历史位置分。[当前相机、接触与失败局证据](linux-camera-release.md)。
 
-## 配置与结果
+## 历史位置评分（8618b8a）
 
 每组 30 局，固定 3 个种子、每个 10 局。输入来源在启动前选择。裁判统一读取仿真真值，检查立方体是否进入原盒区。保留集与比较集均采用原空间范围，研究过程中做过跨配置比较。
 
@@ -27,7 +27,7 @@ uv run --group sim --group learn --group policy python scripts/qualify_pick.py -
 uv run --group sim --group learn --group policy python scripts/qualify_pick.py --dataset outputs/act-study-20261128/learn-uniform-pick-n200 --perception color
 ```
 
-`a8eee34` 的两个命令均重建了下表的原权重摘要。每次各自运行脚本 30 局和学习抓放 30 局，四组都为 30/30。`outputs/pick-qualification/<运行 ID>/qualification.json` 保存产物、任务、观察配置、得分和原始报告摘要。退出码 0 表示两组均达到固定原基线。[单命令验收回执](../eval/learned-pick-recipe-20261129.json)。
+`a8eee34` 的两个命令均重建了下表的原权重摘要。每次各自运行脚本 30 局和学习抓放 30 局，四组都为 30/30。`outputs/pick-qualification/<运行 ID>/qualification.json` 保存产物、任务、观察配置、得分和原始报告摘要。这次历史验收按位置计分。当前单命令还要求全部局次通过独立终态接触检查。[单命令验收回执](../eval/learned-pick-recipe-20261129.json)。
 
 ## 数据、模型与复现
 
