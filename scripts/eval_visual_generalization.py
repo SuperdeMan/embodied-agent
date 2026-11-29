@@ -23,8 +23,7 @@ import yaml
 from embodied import cli
 from embodied.cognition.offline import SIM_PLAN_RULES, ScriptedPlanProvider
 from embodied.data_engine.evaluation import EvalTask, _git_commit, run_task
-from embodied.data_engine.visual_metrics import vision_summary
-from embodied.data_engine.visual_study import TrialTrace, make_observed_sim
+from embodied.data_engine.visual_metrics import TrialTrace, vision_summary
 from embodied.runtime.observation import OBSERVATION_TIMEOUT_S
 from embodied.runtime.operations import take_ledger_lock
 from embodied.skills.policies.runner import MAX_PICK_SECONDS, MAX_PLACE_SECONDS, SETTLE_STEPS
@@ -115,6 +114,8 @@ def fixture_probe(scene, out):
 
 
 async def run_case(task, seed, index, condition, scene, pick, place, directory, protocol):
+    from embodied.data_engine.visual_study import make_observed_sim
+
     directory.mkdir()
     trace = TrialTrace()
     trial = replace(task, name="tabletop_visual_generalization_" + condition, seeds=[seed], per_seed=1, path=str(PROTOCOL))

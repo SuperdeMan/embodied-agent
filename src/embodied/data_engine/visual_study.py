@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-import math
-from collections import Counter
 from contextvars import ContextVar
 
 from embodied import cli
 from embodied.cognition.perception import TABLETOP_OBJECTS, PerceivedSim, PerceptionPipeline
 from embodied.control.isolated_sim import IsolatedTabletopSim
 from embodied.data_engine.release_check import TabletopReleaseCheck
-from embodied.data_engine.visual_metrics import grasp_window, pose_error, vision_summary
 from embodied.providers.isolated import ProcessPerception
 from embodied.runtime.obs.redact import gate_content
 from embodied.skills.registry import SkillRegistry
@@ -18,61 +15,10 @@ from embodied.skills.registry import SkillRegistry
 _VIEWS: ContextVar[list | None] = ContextVar("evaluation_camera_attempts", default=None)
 _CUBE = "obj_cube"
 _PICK = "skill.manip.pick"
-_PLACE = "skill.manip.place"
 
 
 def _error(exc):
     return {"type": type(exc).__name__, "detail": gate_content(str(exc), 180)}
-
-
-class TrialTrace:
-    def __init__(self):
-        self.phase = "context"
-        self.start_pos = None
-        self.cycles = []
-        self.motion = []
-        self.guards = Counter()
-        self.receipts = {}
-        self.handoff = None
-        self.handoff_error = None
-        self.end_pos = None
-        self.release = None
-        self.asset_digest = None
-
-    def step(self, obs, command):
-        cube = obs.objects[_CUBE].pos
-        self.motion.append({"phase": self.phase, "t": obs.t, "cube": cube, "ee": obs.ee_pose.pos,
-                            "tip_distance": math.dist(cube, obs.ee_pose.pos), "opening": obs.gripper_opening,
-                            "command_opening": command.gripper if command is not None else None})
-
-    def guard(self, event):
-        self.guards[(event.kind, event.reason)] += 1
-
-    def result(self, report, interruption, stable_spec):
-        # 误差运算在该局结束后执行。 / Reduce oracle pairs only after the turn has ended.
-        for cycle in self.cycles:
-            if "measured" in cycle:
-                cycle["position_mm"], cycle["angle_deg"] = pose_error(cycle["measured"], cycle["truth"])
-        pick_rows = [r for r in self.motion if r["phase"] == _PICK]
-        handoff_time = self.handoff["sample_sim_t"] if self.handoff else None
-        window_ok = grasp_window(pick_rows, handoff_time, stable_spec)
-        episode = report["episodes"][0] if report and report["episodes"] else {}
-        steps = episode.get("steps", [])
-        pick_step = next((s for s in steps if s["id"] == "s1"), None)
-        pick_ok = bool(self.receipts.get(_PICK, {}).get("ok") and (pick_step is None or pick_step["status"] == "ok"))
-        stable = bool(pick_ok and window_ok and self.handoff and self.handoff["fixed_jaw_contact"]
-                      and self.handoff["moving_jaw_contact"])
-        steps_ok = [s["id"] for s in steps] == ["s1", "s2"] and all(s["status"] == "ok" for s in steps)
-        released = bool(report and report["complete"] and episode.get("success") and steps_ok
-                        and self.release and self.release["released"])
-        return {"complete": bool(report and report["complete"]), "interruption": interruption,
-                "steps": steps, "receipts": self.receipts, "start_pos": self.start_pos, "end_pos": self.end_pos,
-                "position_success": bool(episode.get("success")), "pick_ok": pick_ok, "grasp_stable": stable,
-                "terminal_grasp_window_ok": window_ok, "handoff": self.handoff, "handoff_error": self.handoff_error,
-                "pick_control_samples": len(pick_rows), "peak_pick_z_m": max((r["cube"][2] for r in pick_rows), default=None),
-                "released": released, "end_contacts": self.release, "vision": vision_summary(self.cycles),
-                "guard_events": [{"kind": k, "reason": r, "count": n} for (k, r), n in self.guards.items()],
-                "asset_digest": self.asset_digest}
 
 
 class _StudyBody(IsolatedTabletopSim):
