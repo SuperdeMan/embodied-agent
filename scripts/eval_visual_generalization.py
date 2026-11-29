@@ -31,6 +31,8 @@ from embodied.skills.policies.runner import MAX_PICK_SECONDS, MAX_PLACE_SECONDS,
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "eval/tasks/tabletop_visual_generalization_v1.yaml"
 PROTOCOL_SHA = "60a0ac92ae826ec876b0a55e73321bc014dc5d6f7605c13f461932749f00280c"
+TRANSFER = ROOT / "eval/tasks/tabletop_visual_transfer_v2.yaml"
+TRANSFER_SHA = "bf7c671d7efe15f873aff612f28c04835467382c7f7881dd37f379000cf0d7de"
 
 
 def digest(path, *, text=False):
@@ -46,10 +48,23 @@ def write_json(path, value):
     os.replace(partial, path)
 
 
-def load_protocol():
+def load_protocol(panel="d053"):
     if digest(PROTOCOL, text=True) != PROTOCOL_SHA:
         raise ValueError("frozen visual protocol checksum mismatch")
     protocol = yaml.safe_load(PROTOCOL.read_bytes())
+    path, checksum = PROTOCOL, PROTOCOL_SHA
+    if panel == "d054":
+        if digest(TRANSFER, text=True) != TRANSFER_SHA:
+            raise ValueError("frozen transfer protocol checksum mismatch")
+        transfer = yaml.safe_load(TRANSFER.read_bytes())
+        if ROOT / transfer["base_protocol"] != PROTOCOL or transfer["base_protocol_lf_sha256"] != PROTOCOL_SHA:
+            raise ValueError("transfer panel requires a different base protocol")
+        for key in ("id", "baseline_commit", "seed_prefix", "seeds", "lighting", "occlusion", "conditions"):
+            protocol[key] = transfer[key]
+        path, checksum = TRANSFER, TRANSFER_SHA
+    elif panel != "d053":
+        raise ValueError(f"unknown visual panel: {panel}")
+    protocol["path"], protocol["sha256_lf"] = str(path), checksum
     for key in ("reference_task", "reference_scene"):
         if digest(ROOT / protocol[key], text=True) != protocol[key + "_lf_sha256"]:
             raise ValueError(f"frozen {key} checksum mismatch")
@@ -118,7 +133,8 @@ async def run_case(task, seed, index, condition, scene, pick, place, directory, 
 
     directory.mkdir()
     trace = TrialTrace()
-    trial = replace(task, name="tabletop_visual_generalization_" + condition, seeds=[seed], per_seed=1, path=str(PROTOCOL))
+    name, version = protocol["id"].split("@")
+    trial = replace(task, name=f"{name}_{condition}", version=version, seeds=[seed], per_seed=1, path=protocol["path"])
     started = time.monotonic()
     interruption = None
     try:
@@ -197,7 +213,7 @@ def summarize(out, cases, total, identity):
 
 
 async def run(args):
-    protocol = load_protocol()
+    protocol = load_protocol(args.panel)
     condition = next((c for c in protocol["conditions"] if c["id"] == args.condition), None)
     if condition is None:
         raise ValueError(f"unknown frozen condition: {args.condition}")
@@ -208,7 +224,7 @@ async def run(args):
     out = args.out.resolve()
     scene = out / "scene.xml"
     xml = scene_bytes(protocol, condition)
-    identity = {"study": protocol["id"], "protocol_lf_sha256": PROTOCOL_SHA, "commit": _git_commit(),
+    identity = {"study": protocol["id"], "protocol_lf_sha256": protocol["sha256_lf"], "commit": _git_commit(),
                 "condition": condition["id"], "scene_lf_sha256": hashlib.sha256(xml).hexdigest(),
                 "weights": protocol["weights"], "platform": platform.system(), "mujoco_gl": os.environ.get("MUJOCO_GL", "")}
     if not identity["commit"]:
@@ -241,6 +257,7 @@ async def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--panel", choices=("d053", "d054"), default="d053")
     parser.add_argument("--condition", required=True)
     parser.add_argument("--pick", type=Path, required=True)
     parser.add_argument("--place", type=Path, required=True)

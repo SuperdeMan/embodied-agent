@@ -36,6 +36,16 @@ def test_missing_cycles_do_not_become_zero_pose_errors():
     assert empty["missing_rate"] is None and empty["angle_deg"]["p95"] is None
 
 
+def test_transfer_panel_preserves_judges_and_is_disjoint_from_regression():
+    base, new = study["load_protocol"](), study["load_protocol"]("d054")
+    seeds = [int.from_bytes(hashlib.sha256((new["seed_prefix"] + str(i)).encode()).digest()[:4], "big") for i in range(30)]
+    assert new["seeds"] == seeds and len(set(seeds)) == 30 and set(seeds).isdisjoint(base["seeds"])
+    for field in ("weights", "budgets", "resolution", "stable_grasp", "release", "reference_task", "reference_scene"):
+        assert new[field] == base[field]
+    assert len(new["conditions"]) == 4 and {(c["lighting"], c["occlusion"]) for c in new["conditions"]} == {
+        (light, occ) for light in new["lighting"] for occ in new["occlusion"]}
+
+
 def test_orientation_error_respects_cube_symmetry():
     base = (0, 0, 0, 1, 0, 0, 0)
     def pose(theta):
