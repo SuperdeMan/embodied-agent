@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 import threading
 from functools import wraps
+from pathlib import Path
 from typing import Any, Callable
 from uuid import uuid4
 
@@ -79,6 +80,7 @@ class TabletopSim:
         spawn_radial: tuple[float, float] = (0.18, 0.27),
         spawn_angle_deg: tuple[float, float] = (230.0, 310.0),
         isolated_render: bool = True,
+        _staged_scene: Path | None = None,
     ) -> None:
         self._state_lock = threading.RLock()
         self._stop_fence: str | None = None
@@ -87,7 +89,7 @@ class TabletopSim:
         self._isolated_render = isolated_render
         self._render_process = None
         self._render_process_lock = threading.Lock()
-        scene = stage_tabletop()
+        scene = stage_tabletop() if _staged_scene is None else _staged_scene
         self._scene_path = scene
         self.model = mujoco.MjModel.from_xml_path(str(scene))
         self.data = mujoco.MjData(self.model)

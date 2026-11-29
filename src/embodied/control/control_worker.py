@@ -114,6 +114,7 @@ class PhysicalControlBackend:
             spawn_radial=(float(radial[0]), float(radial[1])),
             spawn_angle_deg=(float(angle[0]), float(angle[1])),
             isolated_render=False,
+            _staged_scene=Path(scene),
         )
         self._events.clear()
 

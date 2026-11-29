@@ -10,6 +10,7 @@ import base64
 import threading
 import time
 from dataclasses import asdict
+from pathlib import Path
 from typing import Any, Callable
 
 import numpy as np
@@ -268,6 +269,7 @@ class IsolatedTabletopSim:
         startup_timeout_s: float = 30.0,
         cancel_grace_s: float = 0.15,
         halt_timeout_s: float = 0.5,
+        scene_template: Path | None = None,
         _control_command: list[str] | None = None,
     ) -> None:
         self._state_lock = threading.RLock()
@@ -279,7 +281,7 @@ class IsolatedTabletopSim:
         self._last_cmd: ActionCommand | None = None
         self.latency_metrics = LatencyRecorder()
 
-        scene = stage_tabletop()
+        scene = stage_tabletop(scene_template=scene_template)
         self._scene_path = scene
         self._asset_digest = _asset_digest.__wrapped__(str(scene))
         self._seed = int(seed)
