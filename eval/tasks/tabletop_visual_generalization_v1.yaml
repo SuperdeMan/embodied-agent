@@ -1,0 +1,69 @@
+# 配对试验在采集任何本轮结果前冻结。 / Freeze the paired study before collecting any study outcomes.
+schema: embodied.visual-generalization/v1
+id: tabletop_visual_generalization@v1
+baseline_commit: 1c0f31f8adff288dd8a95f7be2ca9042594f7267
+qualified_runtime: 9f4ca0fd83e53a2e884bc152d7dd410d09d9ad24
+reference_task: eval/tasks/tabletop_pick_place_v1.yaml
+reference_task_lf_sha256: 813efb6591c051a7eebe9bf92d4140d4c06aaf1b20d2a59284da77e7279e16b0
+reference_scene: sim/tabletop.xml
+reference_scene_lf_sha256: 6b02548b7b39b29001662002a9a207b435d9f1c75f9a227ce4d1c5c12cc071e3
+weights:
+  pick: 0b75781ed8666b39f954a3f21f82c078276dfe30225555ffb45b4ec38c60be51
+  place: 1adfaa2ed02759295b0cc5f1b3f096b20af8fff103fbb9783c8b14b6ed9fb02d
+perception: color
+resolution: [640, 480]
+seed_prefix: embodied/tabletop-visual-generalization/v1/1c0f31f8adff288dd8a95f7be2ca9042594f7267/
+# 第 i 个种子取 SHA256(prefix + 十进制 i) 的前四字节，网络字节序，从 0 起计。
+# Seed i is the first four bytes of SHA256(prefix + decimal i), big-endian, indexed from zero.
+seeds: [527926639, 1923497240, 1838878898, 993416549, 768337732, 901144598,
+        2828412196, 661461138, 2700077476, 2817907757, 3680825916, 1376216368,
+        291504250, 712169099, 292020730, 896191645, 1695007026, 1715121765,
+        1488465479, 1580835292, 1908200516, 2736272913, 2320076293, 3134861765,
+        100114739, 3697703489, 1442212703, 4181723579, 3991003633, 2722230432]
+episodes_per_seed: 1
+budgets:
+  observation_s: 1.0
+  compute_s: 2.0
+  startup_s: 30.0
+  object_ttl_sim_s: 2.0
+  object_ttl_wall_s: 2.0
+  pick_horizon_sim_s: 12.0
+  place_horizon_sim_s: 10.0
+  settle_steps: 150
+linux_limits: {cpu: 1, memory_mib: 1536, pids: 128}
+lighting:
+  reference: {}
+  dim:
+    headlight: {ambient: [0.06, 0.06, 0.06], diffuse: [0.12, 0.12, 0.12], specular: [0, 0, 0]}
+    light: {pos: [0, 0, 1.5], dir: [0, 0, -1], ambient: [0, 0, 0], diffuse: [0.14, 0.14, 0.14], specular: [0.06, 0.06, 0.06]}
+  warm_side:
+    headlight: {ambient: [0.08, 0.08, 0.08], diffuse: [0.20, 0.18, 0.16], specular: [0, 0, 0]}
+    light: {pos: [0.55, -0.45, 0.60], dir: [-0.70, 0.35, -0.62], ambient: [0, 0, 0], diffuse: [0.90, 0.55, 0.28], specular: [0.25, 0.16, 0.10]}
+occlusion:
+  clear: []
+  rig:
+    # 世界坐标为米，size 为半尺寸，两根哑光灰色横挡/立柱均仅参与成像。
+    # World coordinates and half-sizes in metres; the matte grey crossbar and post are optical fixtures.
+    - {name: eval_overhead_bar, pos: [0.00, -0.22, 0.27], size: [0.016, 0.13, 0.006], rgba: [0.32, 0.32, 0.32, 1]}
+    - {name: eval_side_post, pos: [0.30, -0.34, 0.20], size: [0.006, 0.013, 0.125], rgba: [0.32, 0.32, 0.32, 1]}
+conditions:
+  - {id: reference_clear, lighting: reference, occlusion: clear}
+  - {id: reference_rig, lighting: reference, occlusion: rig}
+  - {id: dim_clear, lighting: dim, occlusion: clear}
+  - {id: dim_rig, lighting: dim, occlusion: rig}
+  - {id: warm_clear, lighting: warm_side, occlusion: clear}
+  - {id: warm_rig, lighting: warm_side, occlusion: rig}
+stable_grasp:
+  samples: 6
+  minimum_span_sim_s: 0.10
+  maximum_gap_sim_s: 0.020001
+  minimum_cube_z_m: 0.055
+  maximum_tip_distance_m: 0.060
+  maximum_jaw_opening: 0.45
+  require_bilateral_contact_at_pick_end: true
+release:
+  minimum_opening_exclusive: 0.7
+  require_bin_floor_contact: true
+  require_no_jaw_contact: true
+  require_position_judge: true
+  require_both_steps_ok: true
