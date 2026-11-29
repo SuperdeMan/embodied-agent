@@ -1,0 +1,29 @@
+# 冻结独立验证集。未覆盖的裁判、预算和权重从指定摘要的 D053 协议继承。
+# Freeze the independent panel. Inherit judges, budgets and weights from the pinned D053 protocol.
+id: tabletop_visual_transfer@v2
+base_protocol: eval/tasks/tabletop_visual_generalization_v1.yaml
+base_protocol_lf_sha256: 60a0ac92ae826ec876b0a55e73321bc014dc5d6f7605c13f461932749f00280c
+baseline_commit: 784c9a8af3e650823ab54b40a29a44d38cde7f04
+seed_prefix: embodied/tabletop-visual-transfer/v2/784c9a8af3e650823ab54b40a29a44d38cde7f04/
+seeds: [2201848005, 575482082, 656245079, 3977354980, 1571643671, 2286185120,
+        1829159136, 2505636989, 2861750709, 1537848668, 1745118801, 1718719535,
+        1794290359, 3546923751, 1058498232, 2353680221, 891846017, 435552637,
+        2870504441, 3347375130, 4027718776, 1716449814, 926880169, 2458896613,
+        4194431098, 901395699, 1411340005, 1345268273, 2132149902, 437886373]
+lighting:
+  low:
+    headlight: {ambient: [0.045, 0.055, 0.07], diffuse: [0.09, 0.10, 0.12], specular: [0, 0, 0]}
+    light: {pos: [-0.25, 0.12, 0.95], dir: [0.24, -0.16, -0.96], ambient: [0, 0, 0], diffuse: [0.16, 0.18, 0.21], specular: [0.04, 0.04, 0.04]}
+  amber:
+    headlight: {ambient: [0.075, 0.065, 0.055], diffuse: [0.19, 0.15, 0.14], specular: [0, 0, 0]}
+    light: {pos: [-0.45, -0.35, 0.55], dir: [0.57, 0.38, -0.73], ambient: [0, 0, 0], diffuse: [0.82, 0.47, 0.24], specular: [0.18, 0.14, 0.09]}
+occlusion:
+  clear: []
+  shifted:
+    - {name: eval_overhead_bar, pos: [-0.040, -0.185, 0.25], size: [0.013, 0.125, 0.006], rgba: [0.32, 0.32, 0.32, 1]}
+    - {name: eval_side_post, pos: [0.275, -0.310, 0.19], size: [0.006, 0.011, 0.115], rgba: [0.32, 0.32, 0.32, 1]}
+conditions:
+  - {id: low_clear, lighting: low, occlusion: clear}
+  - {id: low_shifted, lighting: low, occlusion: shifted}
+  - {id: amber_clear, lighting: amber, occlusion: clear}
+  - {id: amber_shifted, lighting: amber, occlusion: shifted}
