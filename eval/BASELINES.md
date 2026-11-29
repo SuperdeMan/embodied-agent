@@ -120,3 +120,15 @@
 | 2026-11-29 | 9f4ca0f | tabletop_pick_place@v1 | 30/30 | PASS | Windows，双学习原版，实际释放 30/30，全部 60 个技能步骤成功。[D052 回执](grasp-transfer-20261129.json)。 |
 | 2026-11-29 | 9f4ca0f | tabletop_pick_place_validation_13_17_23@v1 | 30/30 | PASS | Windows，双学习比较集，实际释放 30/30，全部 60 个技能步骤成功。[D052 回执](grasp-transfer-20261129.json)。 |
 | 2026-11-29 | 9f4ca0f | tabletop_pick_place_reserve_31_37_41@v1 | 30/30 | PASS | Windows，双学习保留集，实际释放 30/30，全部 60 个技能步骤成功。[D052 回执](grasp-transfer-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / reference_clear | 29/30 | 实测 | Windows 原光照、净场，抓稳 29/30，新观测缺测 0/332。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / reference_rig | 22/30 | 实测 | Windows 原光照、挡架，抓稳 22/30，新观测缺测 24/268。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / dim_clear | 0/30 | 实测 | Windows 暗中性光、净场，抓稳 0/30，新观测缺测 49/84。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / dim_rig | 0/30 | 实测 | Windows 暗中性光、挡架，抓稳 0/30，新观测缺测 49/84。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / warm_clear | 21/30 | 实测 | Windows 暖色斜光、净场，抓稳 22/30，新观测缺测 22/258。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / warm_rig | 12/30 | 实测 | Windows 暖色斜光、挡架，抓稳 15/30，新观测缺测 40/186。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / reference_clear | 29/30 | 实测 | Linux 1 CPU 原光照、净场，抓稳 29/30，新观测缺测 0/332。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / reference_rig | 21/30 | 实测 | Linux 1 CPU 原光照、挡架，抓稳 22/30，新观测缺测 21/264。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / dim_clear | 0/30 | 实测 | Linux 1 CPU 暗中性光、净场，抓稳 0/30，新观测缺测 47/82。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / dim_rig | 0/30 | 实测 | Linux 1 CPU 暗中性光、挡架，抓稳 0/30，新观测缺测 43/74。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / warm_clear | 21/30 | 实测 | Linux 1 CPU 暖色斜光、净场，抓稳 23/30，新观测缺测 21/263。首次执行。[回执](visual-generalization-20261129.json)。 |
+| 2026-11-29 | 0de35a7 | tabletop_visual_generalization@v1 / warm_rig | 11/30 | 实测 | Linux 1 CPU 暖色斜光、挡架，抓稳 12/30，新观测缺测 38/172。首次执行。[回执](visual-generalization-20261129.json)。 |

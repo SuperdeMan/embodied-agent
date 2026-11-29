@@ -1,5 +1,8 @@
 # 云端仿真控制台
 
+D053 在私网隔离镜像 `embodied-visual-study:0de35a7c1ad7` 中按 1 CPU 配额发起六种视觉工况的 180 局验证，177 局取得终态。[镜像、限额与泛化结果](visual-generalization.md)。
+
+
 2026-11-29，私网隔离镜像 `embodied-grasp-eval:9f4ca0fd83e5` 在 1 CPU、1536 MiB 配额下完成三组双学习 90/90 实际落盒。[D052 镜像与回执](grasp-transfer.md)。
 
 

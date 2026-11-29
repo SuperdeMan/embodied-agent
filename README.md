@@ -95,7 +95,7 @@ uv run --group sim embodied sim --task eval/tasks/tabletop_pick_place_v1.yaml \
 
 部署侧只需 onnxruntime（零 torch）；训练侧依赖隔离在 `learn` 组（lerobot/torch），CI 不受影响。设计与格式契约见 [decisions.md](docs/decisions.md) D014。
 
-2026-11-29，`9f4ca0f` 在 Windows 和单核 Linux 上分别完成原版、比较集与保留集，双学习 ColorBlob 三组各 30/30 实际落盒。`--check-release` 逐局核对盒底和夹爪接触。[模型、失败位置与复现](docs/grasp-transfer.md)。
+2026-11-29，D052 的原版、比较集、保留集均为 30/30 实际落盒。D053 固定同一对学习权重，在两个平台各发起 180 局独立泛化验证。新种子原光净场实际落盒 Windows/Linux 为 29/30、29/30，暗中性光净场为 0/30、0/30。[泛化结果与失败局](docs/visual-generalization.md) · [原回归证据](docs/grasp-transfer.md)。
 
 ## 快速开始
 
